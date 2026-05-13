@@ -1,4 +1,4 @@
-# 🚌 Bus Booking System
+# GoBye-🚌 Bus Booking System
 
 The Bus Booking System is a full-stack web application developed using Django and Python that provides an efficient and user-friendly platform for booking bus tickets online. The application is designed to simplify the process of searching buses, selecting seats, and managing bookings through a clean and interactive interface.
 
@@ -37,6 +37,14 @@ The application focuses on creating a smooth booking workflow while implementing
 
 * HTML5
 * CSS3
+* Bootstrap
+* JavaScript
+
+## Database
+
+* SQLite
+
+---
 
 # 🎯 Project Scope
 
