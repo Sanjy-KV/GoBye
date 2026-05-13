@@ -1,0 +1,30 @@
+{% extends 'base.html' %}
+
+{% block content %}
+
+<h3 class="mb-4">Search Bus</h3>
+
+<form method="POST" action="/search/" class="card p-4 shadow">
+    {% csrf_token %}
+
+    <div class="row">
+        <div class="col-md-4">
+            <input type="text" name="source" class="form-control" placeholder="Source" required>
+        </div>
+
+        <div class="col-md-4">
+            <input type="text" name="destination" class="form-control" placeholder="Destination" required>
+        </div>
+
+        <div class="col-md-3">
+            <input type="date" name="date" class="form-control" required>
+        </div>
+
+        <div class="col-md-1">
+            <button class="btn btn-primary w-100">Go</button>
+        </div>
+    </div>
+
+</form>
+
+{% endblock %}

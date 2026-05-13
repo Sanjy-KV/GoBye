@@ -1,0 +1,214 @@
+{% extends 'base.html' %}
+{% block title %}My Bookings — GoBye{% endblock %}
+
+{% block extra_css %}
+<style>
+  .page-header { background: linear-gradient(135deg, #1A1A2E, #16213E); padding: 2.5rem 0; color: white; }
+  .page-header h1 { font-weight: 800; font-size: 1.75rem; }
+
+  .booking-card {
+    background: white;
+    border-radius: 16px;
+    border: 1px solid #E5E7EB;
+    overflow: hidden;
+    transition: all 0.2s;
+    margin-bottom: 1rem;
+  }
+  .booking-card:hover { box-shadow: 0 8px 24px rgba(0,0,0,0.08); border-color: #D1D5DB; }
+  .booking-card.cancelled { opacity: 0.65; }
+
+  .booking-card-header {
+    background: #F9FAFB;
+    padding: 0.75rem 1.5rem;
+    display: flex; align-items: center; justify-content: space-between;
+    border-bottom: 1px solid #E5E7EB;
+  }
+  .booking-id-tag {
+    font-family: 'Syne',sans-serif;
+    font-weight: 700;
+    font-size: 0.9rem;
+    color: #374151;
+  }
+  .booking-date { color: #9CA3AF; font-size: 0.8rem; }
+
+  .badge-confirmed { background: #D1FAE5; color: #065F46; padding: 0.3rem 0.85rem; border-radius: 20px; font-size: 0.75rem; font-weight: 700; }
+  .badge-cancelled { background: #FEE2E2; color: #991B1B; padding: 0.3rem 0.85rem; border-radius: 20px; font-size: 0.75rem; font-weight: 700; }
+
+  .booking-card-body { padding: 1.25rem 1.5rem; }
+
+  .route-strip {
+    display: flex; align-items: center; gap: 0.75rem;
+    margin-bottom: 1rem;
+  }
+  .route-strip .city {
+    font-family: 'Syne',sans-serif;
+    font-weight: 700; font-size: 1.1rem; color: #1A1A2E;
+  }
+  .route-strip .arrow { color: #FF5722; font-size: 1.1rem; }
+
+  .booking-meta { display: flex; flex-wrap: wrap; gap: 1.25rem; margin-bottom: 1rem; }
+  .meta-chip {
+    display: flex; align-items: center; gap: 0.4rem;
+    font-size: 0.85rem; color: #6B7280; font-weight: 500;
+  }
+  .meta-chip i { color: #FF5722; }
+
+  .seat-badge {
+    background: rgba(255,87,34,0.1);
+    color: #FF5722;
+    border-radius: 8px;
+    padding: 0.25rem 0.75rem;
+    font-weight: 700;
+    font-size: 0.9rem;
+    font-family: 'Syne',sans-serif;
+  }
+
+  .booking-card-footer {
+    padding: 1rem 1.5rem;
+    border-top: 1px solid #F3F4F6;
+    display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 0.75rem;
+  }
+  .price-tag { font-family: 'Syne',sans-serif; font-weight: 800; font-size: 1.1rem; color: #FF5722; }
+
+  .btn-cancel {
+    border: 1px solid #FCA5A5; color: #DC2626; background: transparent;
+    padding: 0.4rem 1rem; border-radius: 8px;
+    font-weight: 600; font-size: 0.85rem;
+    transition: all 0.2s; cursor: pointer;
+    font-family: 'DM Sans',sans-serif;
+  }
+  .btn-cancel:hover { background: #FEE2E2; }
+
+  .empty-state {
+    text-align: center; padding: 5rem 2rem;
+    background: white; border-radius: 20px; border: 2px dashed #E5E7EB;
+  }
+  .empty-state i { font-size: 4rem; color: #E5E7EB; margin-bottom: 1rem; display: block; }
+  .empty-state h4 { font-family: 'Syne',sans-serif; font-weight: 700; color: #374151; }
+
+  .stats-row { display: flex; gap: 1rem; flex-wrap: wrap; margin-bottom: 2rem; }
+  .stat-card {
+    background: white; border-radius: 14px; padding: 1.25rem 1.5rem;
+    border: 1px solid #E5E7EB; flex: 1; min-width: 140px;
+  }
+  .stat-card .stat-n { font-family: 'Syne',sans-serif; font-weight: 800; font-size: 1.75rem; color: #FF5722; }
+  .stat-card .stat-l { color: #6B7280; font-size: 0.8rem; font-weight: 600; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div class="container">
+    <h1><i class="bi bi-ticket-perforated-fill me-2" style="color:#FF5722"></i>My Bookings</h1>
+    <p style="color:rgba(255,255,255,0.6);">All your trip history in one place</p>
+  </div>
+</div>
+
+<div class="container py-4">
+  {% if bookings %}
+  <!-- STATS -->
+  <div class="stats-row">
+    <div class="stat-card">
+      <div class="stat-n">{{ bookings|length }}</div>
+      <div class="stat-l">Total Bookings</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-n">
+        {% with confirmed=0 %}
+          {% for b in bookings %}{% if b.status == 'CONFIRMED' %}{% with confirmed=confirmed|add:1 %}{% endwith %}{% endif %}{% endfor %}
+          {{ bookings|length }}
+        {% endwith %}
+      </div>
+      <div class="stat-l">Active Tickets</div>
+    </div>
+  </div>
+
+  {% for booking in bookings %}
+  <div class="booking-card {% if booking.status == 'CANCELLED' %}cancelled{% endif %}">
+    <!-- HEADER -->
+    <div class="booking-card-header">
+      <div>
+        <span class="booking-id-tag"><i class="bi bi-hash"></i>{{ booking.booking_id }}</span>
+      </div>
+      <div class="d-flex align-items-center gap-2">
+        <span class="booking-date">{{ booking.booked_at|date:"d M Y, H:i" }}</span>
+        {% if booking.status == 'CONFIRMED' %}
+          <span class="badge-confirmed"><i class="bi bi-check-circle-fill me-1"></i>Confirmed</span>
+        {% else %}
+          <span class="badge-cancelled"><i class="bi bi-x-circle-fill me-1"></i>Cancelled</span>
+        {% endif %}
+      </div>
+    </div>
+
+    <!-- BODY -->
+    <div class="booking-card-body">
+      <div class="route-strip">
+        <span class="city">{{ booking.schedule.route.source }}</span>
+        <span class="arrow"><i class="bi bi-arrow-right"></i></span>
+        <span class="city">{{ booking.schedule.route.destination }}</span>
+        <span class="seat-badge ms-auto">Seat {{ booking.seat_number }}</span>
+      </div>
+
+      <div class="booking-meta">
+        <div class="meta-chip"><i class="bi bi-bus-front-fill"></i> {{ booking.schedule.bus.name }}</div>
+        <div class="meta-chip"><i class="bi bi-calendar3"></i> {{ booking.schedule.date }}</div>
+        <div class="meta-chip"><i class="bi bi-clock"></i> {{ booking.schedule.departure_time|time:"H:i" }}</div>
+        <div class="meta-chip"><i class="bi bi-person-fill"></i> {{ booking.passenger_name }}</div>
+      </div>
+    </div>
+
+    <!-- FOOTER -->
+    <div class="booking-card-footer">
+      <span class="price-tag">₹{{ booking.schedule.price }}</span>
+      <div class="d-flex gap-2">
+        {% if booking.status == 'CONFIRMED' %}
+        <a href="{% url 'booking_confirmation' booking.booking_id %}" class="btn btn-sm btn-outline-secondary rounded-pill px-3">
+          <i class="bi bi-eye me-1"></i>View Ticket
+        </a>
+        <button class="btn-cancel" onclick="confirmCancel('{{ booking.booking_id }}')">
+          <i class="bi bi-x-circle me-1"></i>Cancel
+        </button>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+  {% endfor %}
+
+  {% else %}
+  <div class="empty-state">
+    <i class="bi bi-ticket-perforated"></i>
+    <h4>No bookings yet</h4>
+    <p class="text-muted">You haven't booked any bus tickets yet. Start your journey today!</p>
+    <a href="{% url 'home' %}" class="btn btn-primary-custom mt-2">
+      <i class="bi bi-search me-2"></i>Search Buses
+    </a>
+  </div>
+  {% endif %}
+</div>
+
+<!-- CANCEL MODAL -->
+<div class="modal fade" id="cancelModal" tabindex="-1">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content" style="border-radius:16px;border:none;">
+      <div class="modal-body text-center p-4">
+        <div style="font-size:3rem;color:#EF4444;margin-bottom:1rem;"><i class="bi bi-exclamation-triangle-fill"></i></div>
+        <h5 style="font-family:'Syne',sans-serif;font-weight:700;">Cancel this booking?</h5>
+        <p class="text-muted">This action cannot be undone. Your seat will be released.</p>
+        <div class="d-flex gap-2 justify-content-center mt-3">
+          <button class="btn btn-outline-secondary rounded-pill px-4" data-bs-dismiss="modal">Keep Booking</button>
+          <a href="#" id="confirmCancelLink" class="btn btn-danger rounded-pill px-4 fw-600">Yes, Cancel</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  function confirmCancel(bookingId) {
+    document.getElementById('confirmCancelLink').href = '/cancel/' + bookingId + '/';
+    new bootstrap.Modal(document.getElementById('cancelModal')).show();
+  }
+</script>
+{% endblock %}

@@ -1,0 +1,325 @@
+{% extends 'base.html' %}
+{% block title %}My Profile — GoBye{% endblock %}
+
+{% block extra_css %}
+<style>
+  .profile-hero {
+    background: linear-gradient(135deg, #1A1A2E 0%, #16213E 100%);
+    padding: 3rem 0 5rem; color: white;
+  }
+
+  /* AVATAR */
+  .avatar-wrap {
+    width: 90px; height: 90px; border-radius: 50%;
+    border: 3px solid rgba(255,87,34,0.6);
+    overflow: hidden; flex-shrink: 0;
+    background: rgba(255,87,34,0.15);
+    display: flex; align-items: center; justify-content: center;
+  }
+  .avatar-wrap img {
+    width: 100%; height: 100%; object-fit: cover; display: block;
+  }
+  .avatar-wrap .avatar-emoji { font-size: 2.5rem; line-height: 1; }
+
+  .profile-name  { font-weight:800; font-size:1.6rem; margin-bottom:0.2rem; }
+  .profile-uname { color:rgba(255,255,255,0.5); font-size:0.9rem; }
+  .profile-email { color:rgba(255,255,255,0.7); font-size:0.88rem; margin-top:0.25rem; }
+
+  .profile-stats {
+    display:flex; gap:1.5rem; flex-wrap:wrap;
+    margin-top:1.5rem; padding-top:1.5rem;
+    border-top:1px solid rgba(255,255,255,0.1);
+  }
+  .pstat { text-align:center; }
+  .pstat-num   { font-family:'Syne',sans-serif; font-weight:800; font-size:1.5rem; display:block; }
+  .pstat-label { color:rgba(255,255,255,0.5); font-size:0.75rem; font-weight:600; text-transform:uppercase; letter-spacing:0.4px; }
+
+  /* CARDS */
+  .profile-card {
+    background:white; border-radius:20px;
+    border:1px solid #E5E7EB;
+    box-shadow:0 4px 24px rgba(0,0,0,0.06);
+    margin-top:-3rem; position:relative; z-index:2;
+    overflow:hidden;
+  }
+  .profile-card-header {
+    padding:1.25rem 1.75rem; border-bottom:1px solid #F3F4F6;
+    display:flex; align-items:center; justify-content:space-between;
+  }
+  .profile-card-header h5 {
+    font-weight:700; margin:0; font-size:1rem;
+    display:flex; align-items:center; gap:0.5rem;
+  }
+  .profile-card-header h5 i { color:#FF5722; }
+  .profile-card-body { padding:1.75rem; }
+
+  .info-row {
+    display:flex; justify-content:space-between;
+    padding:0.75rem 0; border-bottom:1px dashed #F3F4F6; font-size:0.9rem;
+  }
+  .info-row:last-child { border-bottom:none; }
+  .info-label { color:#6B7280; font-weight:500; }
+  .info-value { font-weight:600; color:#1A1A2E; text-align:right; }
+  .info-value.empty { color:#D1D5DB; font-style:italic; }
+
+  .action-btn {
+    display:flex; align-items:center; gap:0.75rem;
+    padding:0.85rem 1rem; border:1px solid #E5E7EB;
+    border-radius:12px; text-decoration:none; color:#374151;
+    transition:all 0.2s; font-weight:600; font-size:0.88rem; margin-bottom:0.6rem;
+  }
+  .action-btn:hover { border-color:#FF5722; color:#FF5722; background:rgba(255,87,34,0.04); }
+  .action-btn i { font-size:1.1rem; color:#FF5722; }
+  .action-btn .arrow { margin-left:auto; color:#D1D5DB; }
+  .action-btn:hover .arrow { color:#FF5722; }
+  .action-btn.danger:hover { border-color:#EF4444; color:#EF4444; background:rgba(239,68,68,0.04); }
+  .action-btn.danger i { color:#EF4444; }
+
+  .booking-mini {
+    display:flex; align-items:center; gap:0.75rem;
+    padding:0.75rem; border:1px solid #F3F4F6;
+    border-radius:12px; margin-bottom:0.6rem; transition:all 0.15s;
+  }
+  .booking-mini:hover { border-color:#FF5722; background:#FFFBF9; }
+  .booking-mini-icon {
+    width:40px; height:40px; border-radius:10px;
+    background:rgba(255,87,34,0.1);
+    display:flex; align-items:center; justify-content:center;
+    color:#FF5722; font-size:1.1rem; flex-shrink:0;
+  }
+  .booking-mini-route { font-weight:700; font-size:0.88rem; color:#1A1A2E; }
+  .booking-mini-meta  { font-size:0.78rem; color:#9CA3AF; }
+  .booking-mini-price { margin-left:auto; font-weight:800; color:#FF5722; font-family:'Syne',sans-serif; font-size:0.95rem; }
+
+  .spend-card {
+    background:linear-gradient(135deg,#FF5722,#FF8A65);
+    border-radius:16px; padding:1.5rem; color:white; margin-bottom:1rem;
+  }
+  .spend-card .label  { opacity:0.8; font-size:0.8rem; font-weight:600; text-transform:uppercase; letter-spacing:0.4px; }
+  .spend-card .amount { font-family:'Syne',sans-serif; font-weight:800; font-size:2rem; }
+
+  .member-since {
+    background:#F9FAFB; border-radius:12px; padding:1rem;
+    text-align:center; margin-top:1rem;
+  }
+  .member-since .label { color:#9CA3AF; font-size:0.75rem; font-weight:600; text-transform:uppercase; letter-spacing:0.4px; }
+  .member-since .value { font-weight:700; color:#374151; font-size:0.95rem; margin-top:0.2rem; }
+</style>
+{% endblock %}
+
+{% block content %}
+
+<!-- HERO -->
+<div class="profile-hero">
+  <div class="container">
+    <div class="d-flex align-items-center gap-3 flex-wrap">
+
+      <!-- AVATAR — photo if uploaded, emoji otherwise -->
+      <div class="avatar-wrap">
+        {% if user.userprofile.has_photo %}
+          <img src="{{ user.userprofile.get_photo_url }}" alt="Profile Photo"/>
+        {% else %}
+          <span class="avatar-emoji">{{ user.userprofile.get_avatar }}</span>
+        {% endif %}
+      </div>
+
+      <div>
+        <div class="profile-name">{{ user.get_full_name|default:user.username }}</div>
+        <div class="profile-uname">@{{ user.username }}</div>
+        {% if user.email %}
+        <div class="profile-email"><i class="bi bi-envelope me-1"></i>{{ user.email }}</div>
+        {% endif %}
+        {% if user.userprofile.phone %}
+        <div class="profile-email"><i class="bi bi-phone me-1"></i>{{ user.userprofile.phone }}</div>
+        {% endif %}
+      </div>
+    </div>
+
+    <div class="profile-stats">
+      <div class="pstat">
+        <span class="pstat-num">{{ total }}</span>
+        <span class="pstat-label">Total Trips</span>
+      </div>
+      <div class="pstat">
+        <span class="pstat-num" style="color:#4ADE80;">{{ confirmed }}</span>
+        <span class="pstat-label">Confirmed</span>
+      </div>
+      <div class="pstat">
+        <span class="pstat-num" style="color:#F87171;">{{ cancelled }}</span>
+        <span class="pstat-label">Cancelled</span>
+      </div>
+      <div class="pstat">
+        <span class="pstat-num" style="color:#FFC107;">₹{{ total_spent|floatformat:0 }}</span>
+        <span class="pstat-label">Total Spent</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="container py-4" style="margin-top:-2rem;position:relative;z-index:5;">
+  <div class="row g-4">
+
+    <!-- LEFT -->
+    <div class="col-lg-4">
+
+      <!-- PERSONAL INFO -->
+      <div class="profile-card mb-4">
+        <div class="profile-card-header">
+          <h5><i class="bi bi-person-fill"></i>Personal Info</h5>
+          <a href="{% url 'edit_profile' %}"
+             style="font-size:0.82rem;color:#FF5722;font-weight:600;text-decoration:none;">
+            <i class="bi bi-pencil me-1"></i>Edit
+          </a>
+        </div>
+        <div class="profile-card-body">
+          <div class="info-row">
+            <span class="info-label">First Name</span>
+            <span class="info-value {% if not user.first_name %}empty{% endif %}">
+              {{ user.first_name|default:"Not set" }}
+            </span>
+          </div>
+          <div class="info-row">
+            <span class="info-label">Last Name</span>
+            <span class="info-value {% if not user.last_name %}empty{% endif %}">
+              {{ user.last_name|default:"Not set" }}
+            </span>
+          </div>
+          <div class="info-row">
+            <span class="info-label">Username</span>
+            <span class="info-value">@{{ user.username }}</span>
+          </div>
+          <div class="info-row">
+            <span class="info-label">Email</span>
+            <span class="info-value {% if not user.email %}empty{% endif %}">
+              {{ user.email|default:"Not set" }}
+            </span>
+          </div>
+          <div class="info-row">
+            <span class="info-label">Phone</span>
+            <span class="info-value {% if not user.userprofile.phone %}empty{% endif %}">
+              {{ user.userprofile.phone|default:"Not set" }}
+            </span>
+          </div>
+          <div class="info-row">
+            <span class="info-label">Gender</span>
+            <span class="info-value {% if not user.userprofile.gender %}empty{% endif %}">
+              {{ user.userprofile.gender|default:"Not set" }}
+            </span>
+          </div>
+
+          <!-- PHOTO PREVIEW IN PROFILE CARD -->
+          {% if user.userprofile.has_photo %}
+          <div class="info-row" style="flex-direction:column;gap:0.5rem;">
+            <span class="info-label">Profile Photo</span>
+            <img src="{{ user.userprofile.get_photo_url }}"
+                 style="width:60px;height:60px;border-radius:50%;object-fit:cover;border:2px solid rgba(255,87,34,0.3);"
+                 alt="Profile"/>
+          </div>
+          {% endif %}
+        </div>
+      </div>
+
+      <!-- QUICK ACTIONS -->
+      <div class="profile-card">
+        <div class="profile-card-header">
+          <h5><i class="bi bi-lightning-fill"></i>Quick Actions</h5>
+        </div>
+        <div class="profile-card-body">
+          <a href="{% url 'edit_profile' %}" class="action-btn">
+            <i class="bi bi-pencil-square"></i>Edit Profile
+            <i class="bi bi-arrow-right arrow"></i>
+          </a>
+          <a href="{% url 'change_password' %}" class="action-btn">
+            <i class="bi bi-shield-lock-fill"></i>Change Password
+            <i class="bi bi-arrow-right arrow"></i>
+          </a>
+          <a href="{% url 'my_bookings' %}" class="action-btn">
+            <i class="bi bi-ticket-perforated-fill"></i>All My Bookings
+            <i class="bi bi-arrow-right arrow"></i>
+          </a>
+          <a href="{% url 'home' %}" class="action-btn">
+            <i class="bi bi-search"></i>Book New Trip
+            <i class="bi bi-arrow-right arrow"></i>
+          </a>
+          <a href="{% url 'logout' %}" class="action-btn danger">
+            <i class="bi bi-box-arrow-right"></i>Logout
+            <i class="bi bi-arrow-right arrow"></i>
+          </a>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- RIGHT -->
+    <div class="col-lg-8">
+
+      <div class="spend-card">
+        <div class="label">Total Amount Spent</div>
+        <div class="amount">₹{{ total_spent|floatformat:0 }}</div>
+        <div style="opacity:0.8;font-size:0.85rem;margin-top:0.35rem;">
+          across {{ confirmed }} confirmed booking{{ confirmed|pluralize }}
+        </div>
+      </div>
+
+      <div class="member-since mb-4">
+        <div class="label">Member Since</div>
+        <div class="value">{{ user.date_joined|date:"F d, Y" }}</div>
+      </div>
+
+      <!-- RECENT BOOKINGS -->
+      <div class="profile-card">
+        <div class="profile-card-header">
+          <h5><i class="bi bi-clock-history"></i>Recent Bookings</h5>
+          <a href="{% url 'my_bookings' %}"
+             style="font-size:0.82rem;color:#FF5722;font-weight:600;text-decoration:none;">
+            View All <i class="bi bi-arrow-right ms-1"></i>
+          </a>
+        </div>
+        <div class="profile-card-body">
+          {% if recent %}
+            {% for b in recent %}
+            <div class="booking-mini">
+              <div class="booking-mini-icon"><i class="bi bi-bus-front-fill"></i></div>
+              <div>
+                <div class="booking-mini-route">
+                  {{ b.schedule.route.source }} → {{ b.schedule.route.destination }}
+                </div>
+                <div class="booking-mini-meta">
+                  {{ b.travel_date|default:b.schedule.date }} ·
+                  {{ b.seats.count }} seat{{ b.seats.count|pluralize }} ·
+                  {% if b.status == 'CONFIRMED' %}
+                    <span style="color:#10B981;font-weight:600;">Confirmed</span>
+                  {% else %}
+                    <span style="color:#EF4444;font-weight:600;">Cancelled</span>
+                  {% endif %}
+                </div>
+              </div>
+              <div class="booking-mini-price">₹{{ b.total_amount }}</div>
+            </div>
+            {% endfor %}
+            <div class="text-center mt-3">
+              <a href="{% url 'my_bookings' %}"
+                 style="color:#FF5722;font-weight:600;font-size:0.88rem;text-decoration:none;">
+                View all {{ total }} booking{{ total|pluralize }} →
+              </a>
+            </div>
+          {% else %}
+            <div class="text-center py-4 text-muted">
+              <i class="bi bi-ticket-perforated"
+                 style="font-size:2.5rem;display:block;margin-bottom:0.75rem;opacity:0.2;"></i>
+              No bookings yet.
+              <div class="mt-2">
+                <a href="{% url 'home' %}"
+                   style="color:#FF5722;font-weight:600;text-decoration:none;">
+                  Book your first trip →
+                </a>
+              </div>
+            </div>
+          {% endif %}
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+{% endblock %}

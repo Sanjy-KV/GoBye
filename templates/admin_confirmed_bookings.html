@@ -1,0 +1,193 @@
+{% extends 'base.html' %}
+{% block title %}Confirmed Bookings — GoBye Admin{% endblock %}
+
+{% block extra_css %}
+<style>
+  .page-header { background:linear-gradient(135deg,#1A1A2E,#0F3460); padding:2.5rem 0; color:white; margin-bottom:2rem; }
+  .page-header h1 { font-weight:800; font-size:1.75rem; margin-bottom:0.25rem; }
+  .page-header p { color:rgba(255,255,255,0.55); margin:0; }
+
+  .back-link { display:inline-flex; align-items:center; gap:0.5rem; color:rgba(255,255,255,0.7); text-decoration:none; font-weight:600; margin-bottom:1rem; font-size:0.9rem; transition:color 0.2s; }
+  .back-link:hover { color:white; }
+
+  .summary-strip {
+    display:flex; gap:1rem; flex-wrap:wrap; margin-bottom:2rem;
+  }
+  .sum-card {
+    background:white; border-radius:14px; padding:1.25rem 1.5rem;
+    border:1px solid #E5E7EB; flex:1; min-width:150px;
+    box-shadow:0 2px 12px rgba(0,0,0,0.05);
+  }
+  .sum-num { font-family:'Syne',sans-serif; font-weight:800; font-size:1.75rem; color:#FF5722; }
+  .sum-lbl { color:#6B7280; font-size:0.8rem; font-weight:600; text-transform:uppercase; letter-spacing:0.4px; }
+
+  .booking-card {
+    background:white; border-radius:16px;
+    border:1px solid #E5E7EB;
+    box-shadow:0 2px 12px rgba(0,0,0,0.05);
+    margin-bottom:1rem; overflow:hidden;
+    transition:all 0.2s;
+  }
+  .booking-card:hover { box-shadow:0 8px 28px rgba(0,0,0,0.1); }
+
+  .bc-header {
+    background:#F9FAFB; padding:0.85rem 1.5rem;
+    display:flex; align-items:center; justify-content:space-between;
+    flex-wrap:wrap; gap:0.5rem;
+    border-bottom:1px solid #F3F4F6;
+  }
+  .bc-id { font-family:'Syne',sans-serif; font-weight:700; color:#FF5722; font-size:0.9rem; }
+  .bc-date { color:#9CA3AF; font-size:0.78rem; }
+  .badge-confirmed { background:#D1FAE5; color:#065F46; border-radius:20px; padding:0.25rem 0.8rem; font-size:0.72rem; font-weight:700; }
+
+  .bc-body { padding:1.25rem 1.5rem; }
+
+  .route-strip {
+    display:flex; align-items:center; gap:0.75rem; margin-bottom:0.85rem; flex-wrap:wrap;
+  }
+  .route-city { font-family:'Syne',sans-serif; font-weight:700; font-size:1rem; color:#1A1A2E; }
+  .route-arrow { color:#FF5722; }
+
+  .bc-meta { display:flex; gap:1.25rem; flex-wrap:wrap; margin-bottom:0.85rem; }
+  .bc-meta-item { display:flex; align-items:center; gap:0.35rem; font-size:0.82rem; color:#6B7280; font-weight:500; }
+  .bc-meta-item i { color:#FF5722; font-size:0.8rem; }
+
+  .pass-mini-list { display:flex; flex-wrap:wrap; gap:0.4rem; margin-bottom:0.85rem; }
+  .pass-mini {
+    display:inline-flex; align-items:center; gap:0.4rem;
+    background:#F3F4F6; border-radius:8px; padding:0.25rem 0.65rem;
+    font-size:0.78rem; font-weight:600; color:#374151;
+  }
+  .pass-seat { background:#FF5722; color:white; border-radius:5px; padding:0 0.4rem; font-size:0.7rem; font-weight:700; }
+
+  .bc-footer {
+    display:flex; align-items:center; justify-content:space-between;
+    padding-top:0.75rem; border-top:1px dashed #F3F4F6; flex-wrap:wrap; gap:0.5rem;
+  }
+  .bc-user { display:flex; align-items:center; gap:0.5rem; font-size:0.82rem; color:#6B7280; }
+  .bc-user i { color:#FF5722; }
+  .bc-amount { font-family:'Syne',sans-serif; font-weight:800; font-size:1.1rem; color:#FF5722; }
+
+  .search-bar { position:relative; margin-bottom:1.5rem; }
+  .search-bar input { padding-left:2.75rem; border-radius:12px; border:2px solid #E5E7EB; font-size:0.9rem; }
+  .search-bar input:focus { border-color:#FF5722; box-shadow:0 0 0 3px rgba(255,87,34,0.1); }
+  .search-bar i { position:absolute; left:0.9rem; top:50%; transform:translateY(-50%); color:#9CA3AF; }
+
+  .empty-state { text-align:center; padding:5rem 2rem; background:white; border-radius:20px; border:2px dashed #E5E7EB; }
+  .empty-state i { font-size:3.5rem; color:#E5E7EB; display:block; margin-bottom:1rem; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div class="container">
+    <a href="{% url 'admin_dashboard' %}" class="back-link">
+      <i class="bi bi-arrow-left"></i> Back to Dashboard
+    </a>
+    <h1><i class="bi bi-ticket-perforated-fill me-2" style="color:#FF5722"></i>Confirmed Bookings</h1>
+    <p>All active confirmed bookings on GoBye</p>
+  </div>
+</div>
+
+<div class="container pb-5">
+
+  <!-- SUMMARY -->
+  <div class="summary-strip">
+    <div class="sum-card">
+      <div class="sum-num">{{ count }}</div>
+      <div class="sum-lbl">Total Confirmed</div>
+    </div>
+    <div class="sum-card">
+      <div class="sum-num">₹{{ total_revenue|floatformat:0 }}</div>
+      <div class="sum-lbl">Total Revenue</div>
+    </div>
+  </div>
+
+  <!-- SEARCH -->
+  <div class="search-bar">
+    <i class="bi bi-search"></i>
+    <input type="text" class="form-control" id="bookingSearch"
+           placeholder="Search by booking ID, name, route, user..." />
+  </div>
+
+  {% if bookings %}
+    <div id="bookingList">
+    {% for b in bookings %}
+    <div class="booking-card" data-search="{{ b.booking_id }} {{ b.user.username }} {{ b.user.get_full_name }} {{ b.schedule.route.source }} {{ b.schedule.route.destination }}">
+
+      <!-- HEADER -->
+      <div class="bc-header">
+        <div>
+          <span class="bc-id"><i class="bi bi-hash"></i>{{ b.booking_id }}</span>
+          <span class="bc-date ms-2">Booked: {{ b.booked_at|date:"d M Y, H:i" }}</span>
+        </div>
+        <span class="badge-confirmed"><i class="bi bi-check-circle-fill me-1"></i>Confirmed</span>
+      </div>
+
+      <!-- BODY -->
+      <div class="bc-body">
+
+        <!-- ROUTE -->
+        <div class="route-strip">
+          <span class="route-city">{{ b.schedule.route.source }}</span>
+          <span class="route-arrow"><i class="bi bi-arrow-right"></i></span>
+          <span class="route-city">{{ b.schedule.route.destination }}</span>
+        </div>
+
+        <!-- META -->
+        <div class="bc-meta">
+          <div class="bc-meta-item"><i class="bi bi-bus-front-fill"></i> {{ b.schedule.bus.name }}</div>
+          <div class="bc-meta-item"><i class="bi bi-calendar3"></i> {{ b.schedule.date }}</div>
+          <div class="bc-meta-item"><i class="bi bi-clock"></i> {{ b.schedule.departure_time|time:"H:i" }}</div>
+          <div class="bc-meta-item"><i class="bi bi-person-fill"></i> {{ b.seats.count }} Passenger{{ b.seats.count|pluralize }}</div>
+        </div>
+
+        <!-- PASSENGERS -->
+        <div class="pass-mini-list">
+          {% for bs in b.seats.all %}
+          <span class="pass-mini">
+            <span class="pass-seat">{{ bs.seat_number }}</span>
+            {{ bs.passenger.name }}
+          </span>
+          {% endfor %}
+        </div>
+
+        <!-- FOOTER -->
+        <div class="bc-footer">
+          <div class="bc-user">
+            <i class="bi bi-person-circle"></i>
+            {{ b.user.get_full_name|default:b.user.username }}
+            <span style="color:#D1D5DB;">·</span>
+            {{ b.user.email|default:"No email" }}
+          </div>
+          <div class="bc-amount">₹{{ b.total_amount }}</div>
+        </div>
+
+      </div>
+    </div>
+    {% endfor %}
+    </div>
+
+  {% else %}
+    <div class="empty-state">
+      <i class="bi bi-ticket-perforated"></i>
+      <h5 style="font-family:'Syne',sans-serif;font-weight:700;">No confirmed bookings yet</h5>
+      <p class="text-muted">Confirmed bookings will appear here.</p>
+    </div>
+  {% endif %}
+
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  // Live search
+  document.getElementById('bookingSearch').addEventListener('input', function() {
+    const q = this.value.toLowerCase();
+    document.querySelectorAll('.booking-card').forEach(card => {
+      const text = card.dataset.search.toLowerCase();
+      card.style.display = text.includes(q) ? 'block' : 'none';
+    });
+  });
+</script>
+{% endblock %}

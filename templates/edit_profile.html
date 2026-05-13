@@ -1,0 +1,225 @@
+{% extends 'base.html' %}
+{% block title %}Edit Profile — GoBye{% endblock %}
+
+{% block extra_css %}
+<style>
+  .page-header { background:linear-gradient(135deg,#1A1A2E,#16213E); padding:2.5rem 0; color:white; }
+  .page-header h1 { font-weight:800; font-size:1.5rem; }
+
+  .edit-card {
+    background:white; border-radius:20px; padding:2.5rem;
+    box-shadow:0 8px 32px rgba(0,0,0,0.08); border:1px solid #E5E7EB;
+    max-width:620px; margin:0 auto;
+  }
+
+  .input-icon-wrap { position:relative; }
+  .input-icon-wrap .form-control,
+  .input-icon-wrap .form-select { padding-left:2.75rem; }
+  .input-icon-wrap .iicon {
+    position:absolute; left:0.9rem; top:50%;
+    transform:translateY(-50%); color:#9CA3AF; z-index:5;
+  }
+
+  .section-label {
+    font-weight:700; color:#374151; font-size:0.82rem;
+    text-transform:uppercase; letter-spacing:0.5px;
+    margin:1.5rem 0 1rem; padding-bottom:0.5rem;
+    border-bottom:2px solid #F3F4F6;
+    display:flex; align-items:center; gap:0.5rem;
+  }
+  .section-label i { color:#FF5722; }
+
+  /* PHOTO UPLOAD */
+  .photo-upload-area {
+    display:flex; align-items:center; gap:1.5rem; flex-wrap:wrap;
+    background:#F9FAFB; border-radius:14px; padding:1.25rem;
+    border:2px dashed #E5E7EB; transition:border-color 0.2s; cursor:pointer;
+  }
+  .photo-upload-area:hover { border-color:#FF5722; }
+
+  .photo-preview-circle {
+    width:80px; height:80px; border-radius:50%;
+    border:3px solid rgba(255,87,34,0.4);
+    overflow:hidden; flex-shrink:0;
+    background:rgba(255,87,34,0.1);
+    display:flex; align-items:center; justify-content:center;
+  }
+  .photo-preview-circle img {
+    width:100%; height:100%; object-fit:cover; display:block;
+  }
+  .photo-preview-circle .emoji-avatar { font-size:2.25rem; line-height:1; }
+
+  .photo-upload-info h6 { font-family:'Syne',sans-serif; font-weight:700; margin-bottom:0.25rem; }
+  .photo-upload-info p  { color:#6B7280; font-size:0.82rem; margin:0 0 0.5rem; }
+
+  .btn-choose {
+    background:#FF5722; color:white; border:none;
+    padding:0.45rem 1.25rem; border-radius:8px;
+    font-weight:600; font-size:0.85rem; cursor:pointer;
+    transition:all 0.2s; font-family:'DM Sans',sans-serif;
+  }
+  .btn-choose:hover { background:#E64A19; }
+
+  #photoInput { display:none; }
+
+  .current-photo-note {
+    font-size:0.78rem; color:#10B981; font-weight:600; margin-top:0.35rem;
+  }
+
+  .btn-save {
+    background:#FF5722; color:white; border:none;
+    padding:0.85rem 2.5rem; border-radius:12px;
+    font-weight:700; font-family:'DM Sans',sans-serif; transition:all 0.2s;
+  }
+  .btn-save:hover {
+    background:#E64A19; color:white;
+    transform:translateY(-1px); box-shadow:0 8px 24px rgba(255,87,34,0.3);
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div class="container">
+    <a href="{% url 'profile' %}" class="text-white-50 text-decoration-none mb-2 d-inline-block">
+      <i class="bi bi-arrow-left me-1"></i> Back to Profile
+    </a>
+    <h1><i class="bi bi-pencil-square me-2" style="color:#FF5722"></i>Edit Profile</h1>
+  </div>
+</div>
+
+<div class="container py-4">
+  <div class="edit-card">
+
+    <!-- IMPORTANT: enctype must be multipart for file upload -->
+    <form method="POST" action="{% url 'edit_profile' %}" enctype="multipart/form-data">
+      {% csrf_token %}
+
+      <!-- PHOTO SECTION -->
+      <div class="section-label"><i class="bi bi-camera-fill"></i>Profile Photo</div>
+
+      <div class="photo-upload-area" onclick="document.getElementById('photoInput').click()">
+        <div class="photo-preview-circle" id="previewCircle">
+          {% if profile.has_photo %}
+            <img src="{{ profile.get_photo_url }}" id="photoPreviewImg" alt="Profile Photo"/>
+          {% else %}
+            <span class="emoji-avatar" id="emojiAvatar">{{ user.userprofile.get_avatar }}</span>
+            <img src="" id="photoPreviewImg" alt="" style="display:none;"/>
+          {% endif %}
+        </div>
+
+        <div class="photo-upload-info">
+          <h6>
+            {% if profile.has_photo %}Change Profile Photo{% else %}Upload Profile Photo{% endif %}
+          </h6>
+          <p>Click anywhere in this box to choose a photo<br/>JPG, PNG or GIF · Max 5MB</p>
+          <button type="button" class="btn-choose" onclick="event.stopPropagation();document.getElementById('photoInput').click()">
+            <i class="bi bi-upload me-1"></i>
+            {% if profile.has_photo %}Change Photo{% else %}Choose Photo{% endif %}
+          </button>
+
+          {% if profile.has_photo %}
+          <div class="current-photo-note">
+            <i class="bi bi-check-circle-fill me-1"></i>Photo uploaded — click to change
+          </div>
+          {% endif %}
+        </div>
+      </div>
+
+      <input type="file" id="photoInput" name="photo" accept="image/*"/>
+
+      <div id="fileNameDisplay" style="font-size:0.8rem;color:#6B7280;margin-top:0.5rem;display:none;">
+        <i class="bi bi-paperclip me-1"></i><span id="fileNameText"></span>
+      </div>
+
+      <!-- PERSONAL INFO -->
+      <div class="section-label mt-3"><i class="bi bi-person"></i>Personal Information</div>
+      <div class="row g-3">
+        <div class="col-sm-6">
+          <label class="form-label">First Name</label>
+          <div class="input-icon-wrap">
+            <i class="bi bi-person iicon"></i>
+            <input type="text" name="first_name" class="form-control"
+                   placeholder="First name" value="{{ user.first_name }}"/>
+          </div>
+        </div>
+        <div class="col-sm-6">
+          <label class="form-label">Last Name</label>
+          <div class="input-icon-wrap">
+            <i class="bi bi-person iicon"></i>
+            <input type="text" name="last_name" class="form-control"
+                   placeholder="Last name" value="{{ user.last_name }}"/>
+          </div>
+        </div>
+      </div>
+
+      <div class="mt-3">
+        <label class="form-label">Email Address</label>
+        <div class="input-icon-wrap">
+          <i class="bi bi-envelope iicon"></i>
+          <input type="email" name="email" class="form-control"
+                 placeholder="your@email.com" value="{{ user.email }}"/>
+        </div>
+      </div>
+
+      <!-- CONTACT -->
+      <div class="section-label mt-3"><i class="bi bi-telephone"></i>Contact Details</div>
+      <div class="row g-3">
+        <div class="col-sm-6">
+          <label class="form-label">Phone Number</label>
+          <div class="input-icon-wrap">
+            <i class="bi bi-phone iicon"></i>
+            <input type="tel" name="phone" class="form-control"
+                   placeholder="+91 XXXXX XXXXX" value="{{ profile.phone }}"/>
+          </div>
+        </div>
+        <div class="col-sm-6">
+          <label class="form-label">Gender</label>
+          <select name="gender" class="form-select">
+            <option value="">Select gender</option>
+            <option value="Male"   {% if profile.gender == 'Male'   %}selected{% endif %}>Male</option>
+            <option value="Female" {% if profile.gender == 'Female' %}selected{% endif %}>Female</option>
+            <option value="Other"  {% if profile.gender == 'Other'  %}selected{% endif %}>Other</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="d-flex gap-3 justify-content-end mt-4">
+        <a href="{% url 'profile' %}" class="btn btn-outline-secondary rounded-pill px-4">Cancel</a>
+        <button type="submit" class="btn-save">
+          <i class="bi bi-check-lg me-2"></i>Save Changes
+        </button>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  const photoInput = document.getElementById('photoInput');
+
+  photoInput.addEventListener('change', function() {
+    if (!this.files || !this.files[0]) return;
+
+    const file   = this.files[0];
+    const reader = new FileReader();
+
+    reader.onload = function(e) {
+      // Show preview
+      const img   = document.getElementById('photoPreviewImg');
+      const emoji = document.getElementById('emojiAvatar');
+
+      img.src = e.target.result;
+      img.style.display = 'block';
+      if (emoji) emoji.style.display = 'none';
+
+      // Show filename
+      document.getElementById('fileNameDisplay').style.display = 'block';
+      document.getElementById('fileNameText').textContent = file.name;
+    };
+
+    reader.readAsDataURL(file);
+  });
+</script>
+{% endblock %}

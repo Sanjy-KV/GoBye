@@ -1,0 +1,119 @@
+{% extends 'base.html' %}
+{% block title %}Booking Confirmed — GoBye{% endblock %}
+
+{% block extra_css %}
+<style>
+  .confirm-wrap { min-height:calc(100vh - 72px); background:linear-gradient(135deg,#F0FDF4,#ECFDF5); display:flex; align-items:center; padding:3rem 0; }
+  .ticket-card { background:white; border-radius:24px; overflow:hidden; box-shadow:0 24px 80px rgba(0,0,0,0.12); max-width:600px; width:100%; margin:0 auto; }
+  .ticket-header { background:linear-gradient(135deg,#10B981,#059669); padding:2.5rem 2rem 2rem; text-align:center; color:white; }
+  .success-icon { width:80px; height:80px; background:rgba(255,255,255,0.2); border-radius:50%; display:flex; align-items:center; justify-content:center; margin:0 auto 1rem; font-size:2.5rem; animation:pop 0.5s cubic-bezier(0.175,0.885,0.32,1.275); }
+  @keyframes pop { from{transform:scale(0);opacity:0;} to{transform:scale(1);opacity:1;} }
+  .ticket-header h2 { font-weight:800; font-size:1.5rem; margin-bottom:0.25rem; }
+  .booking-id-badge { background:rgba(255,255,255,0.2); border-radius:8px; padding:0.5rem 1.25rem; display:inline-block; margin-top:0.75rem; font-family:'Syne',sans-serif; font-weight:800; font-size:1.1rem; letter-spacing:1px; }
+  .ticket-perf { border-top:2px dashed #E5E7EB; position:relative; margin:0; }
+  .ticket-perf::before, .ticket-perf::after { content:''; position:absolute; top:-16px; width:32px; height:32px; background:linear-gradient(135deg,#F0FDF4,#ECFDF5); border-radius:50%; }
+  .ticket-perf::before { left:-16px; }
+  .ticket-perf::after  { right:-16px; }
+  .ticket-body { padding:2rem; }
+  .route-visual { display:flex; align-items:center; gap:1rem; background:#F9FAFB; border-radius:12px; padding:1rem 1.25rem; margin-bottom:1.25rem; }
+  .route-city { text-align:center; flex:1; }
+  .route-city .city-name { font-family:'Syne',sans-serif; font-weight:700; font-size:1.1rem; }
+  .route-city .city-time { color:#6B7280; font-size:0.82rem; }
+  .route-arrow { color:#FF5722; font-size:1.5rem; flex-shrink:0; }
+  .passengers-list { margin-bottom:1.25rem; }
+  .pass-item { display:flex; align-items:center; gap:0.75rem; padding:0.6rem; background:#F9FAFB; border-radius:10px; margin-bottom:0.4rem; }
+  .pass-seat-badge { background:#FF5722; color:white; border-radius:7px; padding:0.2rem 0.6rem; font-weight:700; font-size:0.78rem; }
+  .pass-info .name { font-weight:600; font-size:0.88rem; }
+  .pass-info .meta { color:#9CA3AF; font-size:0.75rem; }
+  .total-line { display:flex; justify-content:space-between; align-items:center; background:rgba(255,87,34,0.06); border:1px dashed rgba(255,87,34,0.3); border-radius:10px; padding:0.75rem 1rem; margin-bottom:1.25rem; }
+  .total-line .lbl { font-weight:700; }
+  .total-line .val { font-family:'Syne',sans-serif; font-weight:800; font-size:1.25rem; color:#FF5722; }
+  .action-btns { display:flex; gap:0.75rem; flex-wrap:wrap; }
+  .btn-dl { flex:1; background:#FF5722; color:white; border:none; padding:0.75rem; border-radius:10px; font-weight:700; text-decoration:none; text-align:center; transition:all 0.2s; font-family:'DM Sans',sans-serif; display:flex; align-items:center; justify-content:center; gap:0.4rem; }
+  .btn-dl:hover { background:#E64A19; color:white; transform:translateY(-1px); }
+  .btn-ol { flex:1; background:transparent; color:#374151; border:2px solid #E5E7EB; padding:0.75rem; border-radius:10px; font-weight:600; text-decoration:none; text-align:center; transition:all 0.2s; font-family:'DM Sans',sans-serif; display:flex; align-items:center; justify-content:center; gap:0.4rem; }
+  .btn-ol:hover { border-color:#FF5722; color:#FF5722; }
+  .email-note { text-align:center; margin-top:1rem; font-size:0.8rem; color:#9CA3AF; }
+  .email-note i { color:#10B981; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="confirm-wrap">
+  <div class="container">
+    <div class="ticket-card">
+      <div class="ticket-header">
+        <div class="success-icon"><i class="bi bi-check-lg"></i></div>
+        <h2>Booking Confirmed! 🎉</h2>
+        <p style="opacity:0.85;">Your seats are reserved. Have a great journey!</p>
+        <div class="booking-id-badge">{{ booking.booking_id }}</div>
+      </div>
+
+      <div class="ticket-perf"></div>
+
+      <div class="ticket-body">
+        <!-- ROUTE -->
+        <div class="route-visual">
+          <div class="route-city">
+            <div class="city-name">{{ booking.schedule.route.source }}</div>
+            <div class="city-time">{{ booking.schedule.departure_time|time:"H:i" }}</div>
+          </div>
+          <div class="route-arrow"><i class="bi bi-arrow-right-circle-fill"></i></div>
+          <div class="route-city">
+            <div class="city-name">{{ booking.schedule.route.destination }}</div>
+            <div class="city-time">{% if booking.schedule.arrival_time %}{{ booking.schedule.arrival_time|time:"H:i" }}{% else %}—{% endif %}</div>
+          </div>
+        </div>
+
+        <!-- PASSENGERS -->
+        <div style="font-size:0.78rem;font-weight:700;text-transform:uppercase;letter-spacing:0.4px;color:#374151;margin-bottom:0.6rem;">
+          Passengers & Seats
+        </div>
+        <div class="passengers-list">
+          {% for bs in booking.seats.all %}
+          <div class="pass-item">
+            <span class="pass-seat-badge">Seat {{ bs.seat_number }}</span>
+            <div class="pass-info">
+              <div class="name">{{ bs.passenger.name }}</div>
+              <div class="meta">Age {{ bs.passenger.age }} · {{ bs.passenger.gender }}</div>
+            </div>
+          </div>
+          {% endfor %}
+        </div>
+
+        <!-- TOTAL -->
+        <div class="total-line">
+          <span class="lbl">Total Paid</span>
+          <span class="val">₹{{ booking.total_amount }}</span>
+        </div>
+
+        <!-- ACTIONS -->
+        <div class="action-btns">
+          <a href="{% url 'download_ticket' booking.booking_id %}" target="_blank" class="btn-dl">
+            <i class="bi bi-download"></i> Download Ticket
+          </a>
+          <a href="{% url 'my_bookings' %}" class="btn-ol">
+            <i class="bi bi-ticket-perforated"></i> My Bookings
+          </a>
+          <a href="{% url 'home' %}" class="btn-ol">
+            <i class="bi bi-search"></i> Book Again
+          </a>
+        </div>
+
+        <!-- EMAIL NOTE -->
+        {% if request.user.email %}
+        <div class="email-note">
+          <i class="bi bi-envelope-check-fill"></i>
+          Confirmation sent to <strong>{{ request.user.email }}</strong>
+        </div>
+        {% else %}
+        <div class="email-note">
+          <i class="bi bi-info-circle"></i>
+          Add your email in <a href="{% url 'edit_profile' %}" style="color:#FF5722;">profile</a> to receive booking confirmations.
+        </div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

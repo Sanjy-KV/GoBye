@@ -1,0 +1,133 @@
+{% extends 'base.html' %}
+{% block title %}Passenger Details — GoBye{% endblock %}
+
+{% block extra_css %}
+<style>
+  .page-header { background:linear-gradient(135deg,#1A1A2E,#16213E); padding:2.5rem 0; color:white; }
+  .page-header h1 { font-weight:800; font-size:1.5rem; }
+
+  .step-bar { display:flex; align-items:center; gap:0; margin-bottom:2rem; }
+  .step { display:flex; flex-direction:column; align-items:center; gap:0.3rem; flex:1; position:relative; }
+  .step::after { content:''; position:absolute; top:16px; left:50%; right:-50%; height:2px; background:#E5E7EB; z-index:0; }
+  .step:last-child::after { display:none; }
+  .step-circle { width:32px; height:32px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-weight:700; font-size:0.8rem; position:relative; z-index:1; border:2px solid #E5E7EB; background:white; color:#9CA3AF; }
+  .step.done .step-circle { background:#10B981; border-color:#10B981; color:white; }
+  .step.active .step-circle { background:#FF5722; border-color:#FF5722; color:white; }
+  .step-label { font-size:0.72rem; color:#9CA3AF; text-align:center; font-weight:600; }
+  .step.active .step-label { color:#FF5722; }
+  .step.done .step-label { color:#10B981; }
+
+  .passenger-card {
+    background:white; border-radius:16px; padding:1.75rem;
+    border:1px solid #E5E7EB; margin-bottom:1rem;
+    box-shadow:0 2px 12px rgba(0,0,0,0.04);
+  }
+  .passenger-card h6 {
+    font-family:'Syne',sans-serif; font-weight:700;
+    display:flex; align-items:center; gap:0.5rem;
+    margin-bottom:1.25rem; padding-bottom:0.75rem; border-bottom:1px solid #F3F4F6;
+  }
+  .seat-badge-inline { background:#FF5722; color:white; border-radius:8px; padding:0.2rem 0.65rem; font-size:0.8rem; }
+
+  .input-icon-wrap { position:relative; }
+  .input-icon-wrap .form-control, .input-icon-wrap .form-select { padding-left:2.75rem; }
+  .input-icon-wrap .iicon { position:absolute; left:0.9rem; top:50%; transform:translateY(-50%); color:#9CA3AF; z-index:5; }
+
+  .btn-continue { background:#FF5722; color:white; border:none; padding:0.875rem 2.5rem; border-radius:12px; font-weight:700; font-family:'DM Sans',sans-serif; transition:all 0.2s; }
+  .btn-continue:hover { background:#E64A19; color:white; transform:translateY(-1px); box-shadow:0 8px 24px rgba(255,87,34,0.3); }
+
+  .trip-summary { background:rgba(255,87,34,0.06); border:1px solid rgba(255,87,34,0.2); border-radius:12px; padding:1rem 1.25rem; margin-bottom:1.5rem; }
+  .trip-summary .route { font-family:'Syne',sans-serif; font-weight:700; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div class="container">
+    <a href="javascript:history.back()" class="text-white-50 text-decoration-none mb-2 d-inline-block">
+      <i class="bi bi-arrow-left me-1"></i> Back to Seats
+    </a>
+    <h1><i class="bi bi-people-fill me-2" style="color:#FF5722"></i>Passenger Details</h1>
+  </div>
+</div>
+
+<div class="container py-4">
+  <div class="row justify-content-center">
+    <div class="col-lg-8">
+
+      <!-- STEPS -->
+      <div class="step-bar">
+        <div class="step done"><div class="step-circle"><i class="bi bi-check"></i></div><span class="step-label">Seats</span></div>
+        <div class="step active"><div class="step-circle">2</div><span class="step-label">Passengers</span></div>
+        <div class="step"><div class="step-circle">3</div><span class="step-label">Payment</span></div>
+        <div class="step"><div class="step-circle">4</div><span class="step-label">Confirmed</span></div>
+      </div>
+
+      <!-- TRIP SUMMARY -->
+      <div class="trip-summary">
+        <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
+          <div>
+            <div class="route">{{ schedule.route.source }} → {{ schedule.route.destination }}</div>
+            <small class="text-muted">{{ schedule.date }} · {{ schedule.bus.name }} · {{ selected_seats|length }} seat{{ selected_seats|length|pluralize }}</small>
+          </div>
+          <div style="font-family:'Syne',sans-serif;font-weight:800;font-size:1.2rem;color:#FF5722;">
+            ₹{% widthratio schedule.price 1 selected_seats|length %}
+          </div>
+        </div>
+      </div>
+
+      <!-- PASSENGER FORMS -->
+      <form method="POST" action="{% url 'passenger_details' schedule.id %}">
+        {% csrf_token %}
+        <input type="hidden" name="seats" value="{{ seats_json }}"/>
+
+        {% for seat in selected_seats %}
+        <div class="passenger-card">
+          <h6>
+            <i class="bi bi-person-fill" style="color:#FF5722;"></i>
+            Passenger {{ forloop.counter }}
+            <span class="seat-badge-inline ms-auto">Seat {{ seat }}</span>
+          </h6>
+
+          <div class="row g-3">
+            <div class="col-12">
+              <label class="form-label">Full Name <span class="text-danger">*</span></label>
+              <div class="input-icon-wrap">
+                <i class="bi bi-person iicon"></i>
+                <input type="text" name="name_{{ seat }}" class="form-control"
+                       placeholder="Passenger full name" required
+                       {% if forloop.first %}value="{{ request.user.get_full_name }}"{% endif %}/>
+              </div>
+            </div>
+            <div class="col-sm-6">
+              <label class="form-label">Age <span class="text-danger">*</span></label>
+              <div class="input-icon-wrap">
+                <i class="bi bi-calendar2 iicon"></i>
+                <input type="number" name="age_{{ seat }}" class="form-control"
+                       placeholder="Age" min="1" max="120" value="18" required/>
+              </div>
+            </div>
+            <div class="col-sm-6">
+              <label class="form-label">Gender <span class="text-danger">*</span></label>
+              <select name="gender_{{ seat }}" class="form-select" required>
+                <option value="Male">Male</option>
+                <option value="Female">Female</option>
+                <option value="Other">Other</option>
+              </select>
+            </div>
+          </div>
+        </div>
+        {% endfor %}
+
+        <div class="d-flex gap-3 justify-content-end mt-2">
+          <a href="javascript:history.back()" class="btn btn-outline-secondary rounded-pill px-4">Back</a>
+          <button type="submit" class="btn-continue">
+            Continue to Payment <i class="bi bi-arrow-right ms-2"></i>
+          </button>
+        </div>
+      </form>
+
+    </div>
+  </div>
+</div>
+{% endblock %}

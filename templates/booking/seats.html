@@ -1,0 +1,44 @@
+{% extends 'base.html' %}
+
+{% block content %}
+
+<h3>Select Seat</h3>
+
+<style>
+.grid {
+    display: grid;
+    grid-template-columns: repeat(4, 80px);
+    gap: 15px;
+}
+
+.seat {
+    padding: 15px;
+    border-radius: 8px;
+    border: none;
+}
+
+.available {
+    background: #28a745;
+    color: white;
+}
+
+.booked {
+    background: #dc3545;
+    color: white;
+}
+</style>
+
+<div class="grid mt-4">
+{% for seat in seats %}
+    {% if seat in booked %}
+        <div class="seat booked">{{ seat }}</div>
+    {% else %}
+        <form method="POST" action="/payment/{{ schedule.id }}/{{ seat }}/">
+            {% csrf_token %}
+            <button class="seat available">{{ seat }}</button>
+        </form>
+    {% endif %}
+{% endfor %}
+</div>
+
+{% endblock %}

@@ -1,0 +1,235 @@
+{% extends 'base.html' %}
+{% block title %}Search Results — Gobye {% endblock %}
+
+{% block extra_css %}
+<style>
+  .results-header {
+    background: linear-gradient(135deg, #1A1A2E, #16213E);
+    padding: 2.5rem 0;
+    color: white;
+  }
+  .results-header h1 { font-weight: 800; font-size: 1.75rem; }
+  .results-header p { color: rgba(255,255,255,0.6); margin: 0; }
+
+  .bus-card {
+    background: white;
+    border: 1px solid #E5E7EB;
+    border-radius: 16px;
+    padding: 1.5rem;
+    transition: all 0.2s;
+    margin-bottom: 1rem;
+  }
+  .bus-card:hover {
+    box-shadow: 0 12px 32px rgba(0,0,0,0.1);
+    border-color: #FF5722;
+    transform: translateY(-1px);
+  }
+
+  .bus-name {
+    font-family: 'Syne', sans-serif;
+    font-weight: 700;
+    font-size: 1.1rem;
+    color: #1A1A2E;
+  }
+  .bus-type-badge {
+    display: inline-flex; align-items: center; gap: 0.3rem;
+    padding: 0.25rem 0.75rem;
+    border-radius: 20px;
+    font-size: 0.75rem;
+    font-weight: 600;
+    background: rgba(255,87,34,0.1);
+    color: #FF5722;
+  }
+
+  .route-display {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    margin: 0.75rem 0;
+  }
+  .city-time { text-align: center; }
+  .city-time .time {
+    font-family: 'Syne', sans-serif;
+    font-weight: 700;
+    font-size: 1.3rem;
+    color: #1A1A2E;
+  }
+  .city-time .city { color: #6B7280; font-size: 0.85rem; font-weight: 500; }
+
+  .route-line {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+  .route-line::before,
+  .route-line::after {
+    content: '';
+    flex: 1;
+    height: 2px;
+    background: linear-gradient(90deg, #FF5722, #FFB74D);
+  }
+  .route-line i { color: #FF5722; font-size: 1.1rem; }
+
+  .bus-meta { display: flex; gap: 1.5rem; flex-wrap: wrap; }
+  .meta-item {
+    display: flex; align-items: center; gap: 0.4rem;
+    color: #6B7280; font-size: 0.85rem;
+  }
+  .meta-item i { color: #FF5722; }
+
+  .price-section { text-align: right; }
+  .price {
+    font-family: 'Syne', sans-serif;
+    font-weight: 800;
+    font-size: 1.5rem;
+    color: #FF5722;
+  }
+  .price small { font-size: 0.75rem; font-weight: 400; color: #9CA3AF; display: block; }
+
+  .btn-book {
+    background: #FF5722;
+    color: white;
+    border: none;
+    padding: 0.65rem 1.75rem;
+    border-radius: 10px;
+    font-weight: 700;
+    font-family: 'DM Sans', sans-serif;
+    text-decoration: none;
+    transition: all 0.2s;
+    display: inline-block;
+    white-space: nowrap;
+  }
+  .btn-book:hover {
+    background: #E64A19;
+    color: white;
+    transform: translateY(-1px);
+    box-shadow: 0 6px 20px rgba(255,87,34,0.3);
+  }
+
+  .seats-indicator {
+    font-size: 0.8rem;
+    font-weight: 600;
+    margin-top: 0.4rem;
+  }
+  .seats-few { color: #F59E0B; }
+  .seats-ok { color: #10B981; }
+
+  .no-results {
+    text-align: center;
+    padding: 5rem 2rem;
+    background: white;
+    border-radius: 20px;
+    border: 2px dashed #E5E7EB;
+  }
+  .no-results i { font-size: 3.5rem; color: #E5E7EB; margin-bottom: 1rem; display: block; }
+  .no-results h4 { font-family: 'Syne', sans-serif; font-weight: 700; color: #374151; }
+  .no-results p { color: #9CA3AF; }
+</style>
+{% endblock %}
+
+{% block content %}
+<!-- HEADER -->
+<div class="results-header">
+  <div class="container">
+    <div class="d-flex align-items-center justify-content-between flex-wrap gap-3">
+      <div>
+        <h1>
+          <i class="bi bi-search me-2" style="color:#FF5722"></i>
+          {{ source }} → {{ destination }}
+        </h1>
+        <p>{{ date }} &nbsp;·&nbsp; {{ buses|length }} bus{{ buses|length|pluralize:"es" }} found</p>
+      </div>
+      <a href="{% url 'home' %}" class="btn btn-outline-light rounded-pill px-4">
+        <i class="bi bi-arrow-left me-1"></i> Modify Search
+      </a>
+    </div>
+  </div>
+</div>
+
+<div class="container py-4">
+  {% if buses %}
+    {% for schedule in buses %}
+    <div class="bus-card">
+      <div class="row align-items-center g-3">
+        <!-- BUS INFO -->
+        <div class="col-12 col-md-7">
+          <div class="d-flex align-items-center gap-2 mb-2">
+            <span class="bus-name">{{ schedule.bus.name }}</span>
+            <span class="bus-type-badge">
+              <i class="bi bi-star-fill"></i>{{ schedule.bus.get_bus_type_display }}
+            </span>
+          </div>
+
+          <div class="route-display">
+            <div class="city-time">
+              <div class="time">{{ schedule.departure_time|time:"H:i" }}</div>
+              <div class="city">{{ schedule.route.source }}</div>
+            </div>
+            <div class="route-line">
+              <i class="bi bi-bus-front-fill"></i>
+            </div>
+            <div class="city-time">
+              <div class="time">
+                {% if schedule.arrival_time %}{{ schedule.arrival_time|time:"H:i" }}{% else %}--:--{% endif %}
+              </div>
+              <div class="city">{{ schedule.route.destination }}</div>
+            </div>
+          </div>
+
+          <div class="bus-meta">
+            <span class="meta-item"><i class="bi bi-person-fill"></i> {{ schedule.bus.total_seats }} seats</span>
+            {% if schedule.bus.amenities %}
+            <span class="meta-item"><i class="bi bi-wifi"></i> {{ schedule.bus.amenities|truncatechars:30 }}</span>
+            {% endif %}
+            <span class="meta-item"><i class="bi bi-calendar3"></i> {{ schedule.date }}</span>
+          </div>
+
+          <div class="mt-2">
+            {% with avail=schedule.available_seats %}
+              {% if avail == 0 %}
+                <span class="badge bg-danger">Sold Out</span>
+              {% elif avail <= 5 %}
+                <span class="seats-few"><i class="bi bi-exclamation-circle-fill me-1"></i>Only {{ avail }} seats left!</span>
+              {% else %}
+                <span class="seats-ok"><i class="bi bi-check-circle-fill me-1"></i>{{ avail }} seats available</span>
+              {% endif %}
+            {% endwith %}
+          </div>
+        </div>
+
+        <!-- PRICE & BOOK -->
+        <div class="col-12 col-md-5">
+          <div class="price-section">
+            <div class="price">₹{{ schedule.price }}</div>
+            <small class="text-muted">per person</small>
+            <div class="mt-2">
+              {% if schedule.available_seats > 0 %}
+              <a href="{% url 'view_seats' schedule.id %}?date={{ date }}" class="btn-book">
+                Select Seat <i class="bi bi-arrow-right ms-1"></i>
+              </a>
+              {% else %}
+              <button class="btn-book" style="background:#9CA3AF;cursor:not-allowed;" disabled>
+                Sold Out
+              </button>
+              {% endif %}
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    {% endfor %}
+
+  {% else %}
+  <div class="no-results">
+    <i class="bi bi-bus-front"></i>
+    <h4>No buses found</h4>
+    <p>We couldn't find any buses for <strong>{{ source }} → {{ destination }}</strong> on <strong>{{ date }}</strong>.</p>
+    <p class="text-muted">Try a different date or check the city names.</p>
+    <a href="{% url 'home' %}" class="btn btn-primary-custom mt-2">
+      <i class="bi bi-arrow-left me-2"></i>Search Again
+    </a>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

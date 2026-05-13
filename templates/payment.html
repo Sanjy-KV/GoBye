@@ -1,0 +1,163 @@
+{% extends 'base.html' %}
+{% block title %}Payment — GoBye{% endblock %}
+
+{% block extra_css %}
+<style>
+  .page-header { background:linear-gradient(135deg,#1A1A2E,#16213E); padding:2.5rem 0; color:white; }
+  .page-header h1 { font-weight:800; font-size:1.5rem; }
+
+  .step-bar { display:flex; align-items:center; gap:0; margin-bottom:2rem; }
+  .step { display:flex; flex-direction:column; align-items:center; gap:0.3rem; flex:1; position:relative; }
+  .step::after { content:''; position:absolute; top:16px; left:50%; right:-50%; height:2px; background:#E5E7EB; z-index:0; }
+  .step:last-child::after { display:none; }
+  .step-circle { width:32px; height:32px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-weight:700; font-size:0.8rem; position:relative; z-index:1; border:2px solid #E5E7EB; background:white; color:#9CA3AF; }
+  .step.done .step-circle { background:#10B981; border-color:#10B981; color:white; }
+  .step.active .step-circle { background:#FF5722; border-color:#FF5722; color:white; }
+  .step-label { font-size:0.72rem; color:#9CA3AF; text-align:center; font-weight:600; }
+  .step.active .step-label { color:#FF5722; }
+  .step.done .step-label { color:#10B981; }
+
+  .summary-card { background:white; border-radius:16px; padding:1.75rem; border:1px solid #E5E7EB; box-shadow:0 4px 16px rgba(0,0,0,0.06); }
+  .summary-card h5 { font-family:'Syne',sans-serif; font-weight:700; margin-bottom:1.25rem; padding-bottom:0.75rem; border-bottom:1px solid #F3F4F6; }
+
+  .info-row { display:flex; justify-content:space-between; padding:0.55rem 0; border-bottom:1px dashed #F3F4F6; font-size:0.88rem; }
+  .info-row:last-of-type { border-bottom:none; }
+  .info-label { color:#6B7280; }
+  .info-value { font-weight:600; }
+
+  .passenger-row {
+    display:flex; align-items:center; gap:0.75rem;
+    padding:0.65rem; background:#F9FAFB; border-radius:10px; margin-bottom:0.5rem;
+  }
+  .pass-seat { background:#FF5722; color:white; border-radius:8px; padding:0.2rem 0.6rem; font-weight:700; font-size:0.78rem; white-space:nowrap; }
+  .pass-name { font-weight:600; font-size:0.88rem; }
+  .pass-meta { color:#9CA3AF; font-size:0.75rem; }
+
+  .total-box { background:linear-gradient(135deg,#FF5722,#FF8A65); border-radius:14px; padding:1.25rem 1.5rem; color:white; display:flex; justify-content:space-between; align-items:center; margin:1rem 0; }
+  .total-box .label { font-size:0.85rem; opacity:0.9; font-weight:600; }
+  .total-box .amount { font-family:'Syne',sans-serif; font-weight:800; font-size:1.75rem; }
+
+  .payment-card { background:white; border-radius:16px; padding:1.75rem; border:1px solid #E5E7EB; box-shadow:0 4px 16px rgba(0,0,0,0.06); }
+  .payment-card h5 { font-family:'Syne',sans-serif; font-weight:700; margin-bottom:1.25rem; }
+
+  .pay-method { border:2px solid #E5E7EB; border-radius:12px; padding:0.9rem 1.1rem; cursor:pointer; transition:all 0.2s; margin-bottom:0.6rem; display:flex; align-items:center; gap:0.75rem; }
+  .pay-method:hover { border-color:#FF5722; background:rgba(255,87,34,0.03); }
+  .pay-method.active { border-color:#FF5722; background:rgba(255,87,34,0.05); }
+  .pay-method input[type=radio] { accent-color:#FF5722; width:17px; height:17px; }
+  .pay-label { font-weight:600; font-size:0.88rem; }
+  .pay-sub { font-size:0.76rem; color:#9CA3AF; }
+
+  .btn-pay { width:100%; background:#FF5722; color:white; border:none; padding:1rem; border-radius:12px; font-weight:700; font-size:1rem; font-family:'DM Sans',sans-serif; transition:all 0.2s; margin-top:1rem; }
+  .btn-pay:hover { background:#E64A19; color:white; transform:translateY(-1px); box-shadow:0 8px 24px rgba(255,87,34,0.3); }
+
+  .security-badges { display:flex; gap:1rem; flex-wrap:wrap; margin-top:0.75rem; }
+  .sec-badge { display:flex; align-items:center; gap:0.3rem; font-size:0.75rem; color:#6B7280; }
+  .sec-badge i { color:#10B981; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div class="container">
+    <h1><i class="bi bi-credit-card me-2" style="color:#FF5722"></i>Complete Payment</h1>
+  </div>
+</div>
+
+<div class="container py-4">
+  <div class="row justify-content-center">
+    <div class="col-lg-9">
+
+      <!-- STEPS -->
+      <div class="step-bar">
+        <div class="step done"><div class="step-circle"><i class="bi bi-check"></i></div><span class="step-label">Seats</span></div>
+        <div class="step done"><div class="step-circle"><i class="bi bi-check"></i></div><span class="step-label">Passengers</span></div>
+        <div class="step active"><div class="step-circle">3</div><span class="step-label">Payment</span></div>
+        <div class="step"><div class="step-circle">4</div><span class="step-label">Confirmed</span></div>
+      </div>
+
+      <div class="row g-4">
+
+        <!-- BOOKING SUMMARY -->
+        <div class="col-md-6">
+          <div class="summary-card">
+            <h5><i class="bi bi-receipt me-2" style="color:#FF5722"></i>Booking Summary</h5>
+
+            <div class="info-row"><span class="info-label">Bus</span><span class="info-value">{{ schedule.bus.name }}</span></div>
+            <div class="info-row"><span class="info-label">Route</span><span class="info-value">{{ schedule.route.source }} → {{ schedule.route.destination }}</span></div>
+            <div class="info-row"><span class="info-label">Date</span><span class="info-value">{{ schedule.date }}</span></div>
+            <div class="info-row"><span class="info-label">Departure</span><span class="info-value">{{ schedule.departure_time|time:"H:i" }}</span></div>
+            <div class="info-row"><span class="info-label">Seats</span><span class="info-value">{{ num_seats }} seat{{ num_seats|pluralize }}</span></div>
+            <div class="info-row"><span class="info-label">Price/seat</span><span class="info-value">₹{{ schedule.price }}</span></div>
+
+            <div style="margin-top:1rem;">
+              <div style="font-size:0.78rem;font-weight:700;color:#374151;margin-bottom:0.6rem;text-transform:uppercase;letter-spacing:0.4px;">Passengers</div>
+              {% for p in passengers %}
+              <div class="passenger-row">
+                <span class="pass-seat">Seat {{ p.seat }}</span>
+                <div>
+                  <div class="pass-name">{{ p.name }}</div>
+                  <div class="pass-meta">Age {{ p.age }} · {{ p.gender }}</div>
+                </div>
+              </div>
+              {% endfor %}
+            </div>
+
+            <div class="total-box">
+              <span class="label">Total Amount</span>
+              <span class="amount">₹{{ total_amount }}</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- PAYMENT METHOD -->
+        <div class="col-md-6">
+          <div class="payment-card">
+            <h5><i class="bi bi-wallet2 me-2" style="color:#FF5722"></i>Payment Method</h5>
+
+            <div class="pay-method active" onclick="selectPay(this)">
+              <input type="radio" name="pay" value="upi" checked/>
+              <div><div class="pay-label"><i class="bi bi-phone me-1"></i>UPI / GPay / PhonePe</div><div class="pay-sub">Instant payment via UPI</div></div>
+            </div>
+            <div class="pay-method" onclick="selectPay(this)">
+              <input type="radio" name="pay" value="card"/>
+              <div><div class="pay-label"><i class="bi bi-credit-card me-1"></i>Credit / Debit Card</div><div class="pay-sub">Visa, Mastercard, RuPay</div></div>
+            </div>
+            <div class="pay-method" onclick="selectPay(this)">
+              <input type="radio" name="pay" value="netbanking"/>
+              <div><div class="pay-label"><i class="bi bi-bank me-1"></i>Net Banking</div><div class="pay-sub">All major banks</div></div>
+            </div>
+            <div class="pay-method" onclick="selectPay(this)">
+              <input type="radio" name="pay" value="counter"/>
+              <div><div class="pay-label"><i class="bi bi-cash me-1"></i>Pay at Counter</div><div class="pay-sub">Reserve now, pay at boarding</div></div>
+            </div>
+
+            <form method="POST" action="{% url 'payment_multi' schedule.id %}">
+              {% csrf_token %}
+              <button type="submit" class="btn-pay">
+                <i class="bi bi-lock-fill me-2"></i>Confirm & Pay ₹{{ total_amount }}
+              </button>
+            </form>
+
+            <div class="security-badges">
+              <div class="sec-badge"><i class="bi bi-shield-check-fill"></i>100% Secure</div>
+              <div class="sec-badge"><i class="bi bi-check-circle-fill"></i>Instant Confirmation</div>
+              <div class="sec-badge"><i class="bi bi-envelope-fill"></i>Email Confirmation</div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  function selectPay(el) {
+    document.querySelectorAll('.pay-method').forEach(m => m.classList.remove('active'));
+    el.classList.add('active');
+    el.querySelector('input[type=radio]').checked = true;
+  }
+</script>
+{% endblock %}

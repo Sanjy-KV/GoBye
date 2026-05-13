@@ -1,0 +1,17 @@
+{% extends 'base.html' %}
+
+{% block content %}
+
+<h3>Available Buses</h3>
+
+{% for bus in buses %}
+<div class="card p-3 mb-3 shadow">
+    <h5>{{ bus.bus.name }}</h5>
+    <p>{{ bus.route }}</p>
+    <a href="/seats/{{ bus.id }}" class="btn btn-success">View Seats</a>
+</div>
+{% empty %}
+<p>No buses found</p>
+{% endfor %}
+
+{% endblock %}

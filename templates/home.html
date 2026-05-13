@@ -1,0 +1,344 @@
+{% extends 'base.html' %}
+{% block title %}Search Buses — GoBye{% endblock %}
+
+{% block extra_css %}
+<style>
+  .hero-search {
+    background: linear-gradient(135deg, #1A1A2E 0%, #16213E 60%, #0F3460 100%);
+    padding: 4rem 0 6rem; position: relative; overflow: hidden;
+  }
+  .hero-search::after {
+    content:''; position:absolute; bottom:-2px; left:0; right:0;
+    height:60px; background:#F8F7F4;
+    clip-path: ellipse(55% 100% at 50% 100%);
+  }
+  .hero-search h1 { color:white; font-weight:800; font-size:clamp(1.75rem,4vw,2.75rem); margin-bottom:0.5rem; }
+  .hero-search p { color:rgba(255,255,255,0.65); }
+
+  .search-card {
+    background:white; border-radius:20px; padding:2rem;
+    box-shadow:0 24px 60px rgba(0,0,0,0.15);
+    position:relative; z-index:2; margin-top:-3rem;
+  }
+  .search-card .form-control { padding:0.85rem 1rem; border-radius:10px; border:2px solid #E5E7EB; font-size:0.95rem; }
+  .search-card .form-control:focus { border-color:#FF5722; box-shadow:0 0 0 3px rgba(255,87,34,0.1); }
+  .search-card .form-label { font-weight:600; font-size:0.85rem; color:#374151; margin-bottom:0.4rem; }
+
+  /* AUTOCOMPLETE DROPDOWN */
+  .autocomplete-wrap { position:relative; }
+  .autocomplete-list {
+    position:absolute; top:calc(100% + 4px); left:0; right:0;
+    background:white; border-radius:12px;
+    border:1px solid #E5E7EB;
+    box-shadow:0 12px 32px rgba(0,0,0,0.12);
+    z-index:9999; max-height:220px; overflow-y:auto;
+    display:none;
+  }
+  .autocomplete-list.show { display:block; }
+  .autocomplete-item {
+    padding:0.7rem 1rem; cursor:pointer;
+    display:flex; align-items:center; gap:0.6rem;
+    font-size:0.9rem; font-weight:500; color:#374151;
+    transition:background 0.15s;
+    border-bottom:1px solid #F9FAFB;
+  }
+  .autocomplete-item:last-child { border-bottom:none; }
+  .autocomplete-item:hover, .autocomplete-item.highlighted {
+    background:rgba(255,87,34,0.06); color:#FF5722;
+  }
+  .autocomplete-item i { color:#FF5722; font-size:0.85rem; flex-shrink:0; }
+  .autocomplete-item .match { font-weight:700; color:#FF5722; }
+
+  /* DATE QUICK BUTTONS */
+  .date-quick-btns { display:flex; gap:0.5rem; margin-top:0.5rem; flex-wrap:wrap; }
+  .dq-btn {
+    padding:0.3rem 0.85rem; border-radius:20px;
+    font-size:0.78rem; font-weight:700; cursor:pointer;
+    border:2px solid #E5E7EB; background:white; color:#6B7280;
+    transition:all 0.15s; white-space:nowrap;
+  }
+  .dq-btn:hover { border-color:#FF5722; color:#FF5722; background:rgba(255,87,34,0.05); }
+  .dq-btn.active { border-color:#FF5722; background:#FF5722; color:white; }
+
+  .swap-btn {
+    width:40px; height:40px; border-radius:50%;
+    background:rgba(255,87,34,0.1); border:2px solid rgba(255,87,34,0.3);
+    color:#FF5722; display:flex; align-items:center; justify-content:center;
+    cursor:pointer; transition:all 0.2s; align-self:flex-end; margin-bottom:0.5rem;
+  }
+  .swap-btn:hover { background:#FF5722; color:white; border-color:#FF5722; transform:rotate(180deg); }
+
+  .btn-search {
+    background:#FF5722; color:white; border:none; width:100%;
+    padding:0.875rem; border-radius:12px; font-weight:700;
+    font-size:1rem; font-family:'DM Sans',sans-serif; transition:all 0.2s;
+  }
+  .btn-search:hover { background:#E64A19; transform:translateY(-1px); box-shadow:0 8px 24px rgba(255,87,34,0.3); color:white; }
+
+  /* POPULAR ROUTES */
+  .popular-section { padding:3rem 0 1rem; }
+  .popular-section h2 { font-family:'Syne',sans-serif; font-weight:800; font-size:1.4rem; margin-bottom:1.25rem; }
+  .route-chip {
+    display:inline-flex; align-items:center; gap:0.5rem;
+    background:white; border:2px solid #E5E7EB; border-radius:50px;
+    padding:0.55rem 1.2rem; font-size:0.88rem; font-weight:600;
+    cursor:pointer; transition:all 0.2s; text-decoration:none; color:#1A1A2E; margin:0.3rem;
+  }
+  .route-chip:hover { border-color:#FF5722; background:rgba(255,87,34,0.05); color:#FF5722; }
+  .route-chip i { color:#FF5722; }
+
+  /* WHY SECTION */
+  .why-card { background:white; border-radius:16px; padding:1.5rem; border:1px solid #E5E7EB; text-align:center; transition:all 0.2s; }
+  .why-card:hover { box-shadow:0 8px 24px rgba(0,0,0,0.08); }
+  .why-icon { width:52px; height:52px; background:rgba(255,87,34,0.1); border-radius:14px; display:flex; align-items:center; justify-content:center; font-size:1.4rem; color:#FF5722; margin:0 auto 1rem; }
+  .why-card h6 { font-weight:700; font-family:'Syne',sans-serif; }
+  .why-card p { color:#6B7280; font-size:0.85rem; margin:0; }
+</style>
+{% endblock %}
+
+{% block content %}
+
+<!-- HERO -->
+<div class="hero-search">
+  <div class="container text-center">
+    <h1>🚌 Where are you headed?</h1>
+    <p>Search from hundreds of buses and book your seat instantly.</p>
+  </div>
+</div>
+
+<!-- SEARCH FORM -->
+<div class="container" style="margin-top:-2rem;position:relative;z-index:10;">
+  <div class="search-card">
+    <form method="POST" action="{% url 'search_bus' %}" id="searchForm" autocomplete="off">
+      {% csrf_token %}
+      <div class="row g-3 align-items-end">
+
+        <!-- FROM -->
+        <div class="col-md-4">
+          <label class="form-label">
+            <i class="bi bi-geo-alt-fill me-1" style="color:#FF5722"></i>From
+          </label>
+          <div class="autocomplete-wrap">
+            <input type="text" name="source" id="sourceInput" class="form-control"
+                   placeholder="e.g. Mumbai" required/>
+            <div class="autocomplete-list" id="sourceList"></div>
+          </div>
+        </div>
+
+        <!-- SWAP -->
+        <div class="col-auto d-none d-md-flex">
+          <button type="button" class="swap-btn" id="swapBtn" title="Swap cities">
+            <i class="bi bi-arrow-left-right"></i>
+          </button>
+        </div>
+
+        <!-- TO -->
+        <div class="col-md-4">
+          <label class="form-label">
+            <i class="bi bi-geo-fill me-1" style="color:#FF5722"></i>To
+          </label>
+          <div class="autocomplete-wrap">
+            <input type="text" name="destination" id="destInput" class="form-control"
+                   placeholder="e.g. Pune" required/>
+            <div class="autocomplete-list" id="destList"></div>
+          </div>
+        </div>
+
+        <!-- DATE -->
+        <div class="col-md-3">
+          <label class="form-label">
+            <i class="bi bi-calendar3 me-1" style="color:#FF5722"></i>Travel Date
+          </label>
+          <input type="date" name="date" id="travelDate" class="form-control" required/>
+          <div class="date-quick-btns">
+            <button type="button" class="dq-btn" onclick="setDate(0)" id="btn-today">Today</button>
+            <button type="button" class="dq-btn" onclick="setDate(1)" id="btn-tomorrow">Tomorrow</button>
+            <button type="button" class="dq-btn" onclick="setDate(2)" id="btn-day2">+2 Days</button>
+            <button type="button" class="dq-btn" onclick="setDate(7)" id="btn-week">+1 Week</button>
+          </div>
+        </div>
+
+        <!-- SEARCH BTN -->
+        <div class="col-12 mt-2">
+          <button type="submit" class="btn-search">
+            <i class="bi bi-search me-2"></i>Search Buses
+          </button>
+        </div>
+
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- POPULAR ROUTES -->
+<div class="container popular-section">
+  <h2><i class="bi bi-fire me-2" style="color:#FF5722"></i>Popular Routes</h2>
+  <div>
+    {% for route in routes %}
+    <a class="route-chip" href="#"
+       onclick="fillRoute('{{ route.source }}','{{ route.destination }}');return false;">
+      <i class="bi bi-arrow-right-circle-fill"></i>
+      {{ route.source }} → {{ route.destination }}
+    </a>
+    {% empty %}
+    <a class="route-chip" href="#" onclick="fillRoute('Mumbai','Pune');return false;">
+      <i class="bi bi-arrow-right-circle-fill"></i> Mumbai → Pune
+    </a>
+    <a class="route-chip" href="#" onclick="fillRoute('Delhi','Agra');return false;">
+      <i class="bi bi-arrow-right-circle-fill"></i> Delhi → Agra
+    </a>
+    {% endfor %}
+  </div>
+</div>
+
+<!-- WHY GOBYE -->
+<div class="container pb-5">
+  <div class="row g-3">
+    <div class="col-6 col-md-3">
+      <div class="why-card">
+        <div class="why-icon"><i class="bi bi-shield-check-fill"></i></div>
+        <h6>Safe Travel</h6><p>Verified operators & GPS-tracked buses</p>
+      </div>
+    </div>
+    <div class="col-6 col-md-3">
+      <div class="why-card">
+        <div class="why-icon"><i class="bi bi-tag-fill"></i></div>
+        <h6>Best Prices</h6><p>Lowest fares, no hidden charges</p>
+      </div>
+    </div>
+    <div class="col-6 col-md-3">
+      <div class="why-card">
+        <div class="why-icon"><i class="bi bi-headset"></i></div>
+        <h6>24/7 Support</h6><p>Always here when you need help</p>
+      </div>
+    </div>
+    <div class="col-6 col-md-3">
+      <div class="why-card">
+        <div class="why-icon"><i class="bi bi-arrow-repeat"></i></div>
+        <h6>Easy Cancellation</h6><p>Cancel anytime from your bookings</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  // ── DATE HELPERS ──────────────────────────────────────────────
+  function getDateStr(daysFromNow) {
+    const d = new Date();
+    d.setDate(d.getDate() + daysFromNow);
+    return d.toISOString().split('T')[0];
+  }
+
+  function setDate(daysFromNow) {
+    document.getElementById('travelDate').value = getDateStr(daysFromNow);
+    // Highlight active button
+    document.querySelectorAll('.dq-btn').forEach(b => b.classList.remove('active'));
+    const map = {0:'btn-today',1:'btn-tomorrow',2:'btn-day2',7:'btn-week'};
+    if (map[daysFromNow]) document.getElementById(map[daysFromNow]).classList.add('active');
+  }
+
+  // Set today as default
+  setDate(0);
+
+  // Min date = today
+  document.getElementById('travelDate').min = getDateStr(0);
+
+  // Highlight quick btn when date input changes manually
+  document.getElementById('travelDate').addEventListener('change', function() {
+    document.querySelectorAll('.dq-btn').forEach(b => b.classList.remove('active'));
+    const today    = getDateStr(0);
+    const tomorrow = getDateStr(1);
+    const day2     = getDateStr(2);
+    const week     = getDateStr(7);
+    if (this.value === today)    document.getElementById('btn-today').classList.add('active');
+    if (this.value === tomorrow) document.getElementById('btn-tomorrow').classList.add('active');
+    if (this.value === day2)     document.getElementById('btn-day2').classList.add('active');
+    if (this.value === week)     document.getElementById('btn-week').classList.add('active');
+  });
+
+  // ── SWAP ──────────────────────────────────────────────────────
+  document.getElementById('swapBtn').addEventListener('click', () => {
+    const src  = document.getElementById('sourceInput');
+    const dest = document.getElementById('destInput');
+    [src.value, dest.value] = [dest.value, src.value];
+  });
+
+  // ── FILL FROM POPULAR ROUTES ──────────────────────────────────
+  function fillRoute(source, dest) {
+    document.getElementById('sourceInput').value = source;
+    document.getElementById('destInput').value   = dest;
+  }
+
+  // ── CITY AUTOCOMPLETE ─────────────────────────────────────────
+  function setupAutocomplete(inputId, listId) {
+    const input  = document.getElementById(inputId);
+    const list   = document.getElementById(listId);
+    let debounce = null;
+    let highlighted = -1;
+    let items = [];
+
+    input.addEventListener('input', function() {
+      clearTimeout(debounce);
+      const q = this.value.trim();
+      if (q.length < 1) { list.classList.remove('show'); return; }
+
+      debounce = setTimeout(() => {
+        fetch(`/api/cities/?q=${encodeURIComponent(q)}`)
+          .then(r => r.json())
+          .then(data => {
+            items = data.cities;
+            highlighted = -1;
+            if (items.length === 0) { list.classList.remove('show'); return; }
+
+            list.innerHTML = items.map((city, i) => {
+              // Bold matched part
+              const regex = new RegExp(`(${q})`, 'gi');
+              const highlighted_city = city.replace(regex, '<span class="match">$1</span>');
+              return `<div class="autocomplete-item" data-index="${i}" onclick="selectCity('${inputId}','${listId}','${city}')">
+                <i class="bi bi-geo-alt-fill"></i>${highlighted_city}
+              </div>`;
+            }).join('');
+            list.classList.add('show');
+          });
+      }, 200);
+    });
+
+    // Keyboard navigation
+    input.addEventListener('keydown', function(e) {
+      const itemEls = list.querySelectorAll('.autocomplete-item');
+      if (e.key === 'ArrowDown') {
+        e.preventDefault();
+        highlighted = Math.min(highlighted + 1, itemEls.length - 1);
+        itemEls.forEach((el, i) => el.classList.toggle('highlighted', i === highlighted));
+      } else if (e.key === 'ArrowUp') {
+        e.preventDefault();
+        highlighted = Math.max(highlighted - 1, 0);
+        itemEls.forEach((el, i) => el.classList.toggle('highlighted', i === highlighted));
+      } else if (e.key === 'Enter' && highlighted >= 0) {
+        e.preventDefault();
+        if (items[highlighted]) selectCity(inputId, listId, items[highlighted]);
+      } else if (e.key === 'Escape') {
+        list.classList.remove('show');
+      }
+    });
+
+    // Close on outside click
+    document.addEventListener('click', function(e) {
+      if (!input.contains(e.target) && !list.contains(e.target)) {
+        list.classList.remove('show');
+      }
+    });
+  }
+
+  function selectCity(inputId, listId, city) {
+    document.getElementById(inputId).value = city;
+    document.getElementById(listId).classList.remove('show');
+  }
+
+  setupAutocomplete('sourceInput', 'sourceList');
+  setupAutocomplete('destInput',   'destList');
+</script>
+{% endblock %}

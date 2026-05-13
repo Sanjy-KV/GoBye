@@ -1,0 +1,302 @@
+{% extends 'base.html' %}
+{% block title %}Admin Dashboard — GoBye{% endblock %}
+
+{% block extra_css %}
+<style>
+  .dash-header {
+    background: linear-gradient(135deg, #1A1A2E 0%, #0F3460 100%);
+    padding: 2.5rem 0 2rem; color: white; margin-bottom: 2rem;
+  }
+  .dash-header h1 { font-weight: 800; font-size: 1.75rem; margin-bottom: 0.25rem; }
+  .dash-header p  { color: rgba(255,255,255,0.55); margin: 0; font-size: 0.9rem; }
+
+  .stat-card {
+    background: white; border-radius: 16px; padding: 1.6rem;
+    border: 1px solid #E5E7EB; transition: all 0.2s; height: 100%;
+  }
+  .stat-card:hover { box-shadow: 0 8px 28px rgba(0,0,0,0.09); transform: translateY(-2px); }
+
+  .stat-icon {
+    width: 54px; height: 54px; border-radius: 14px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1.4rem; margin-bottom: 1rem;
+  }
+  .icon-orange { background: rgba(255,87,34,0.12);  color: #FF5722; }
+  .icon-green  { background: rgba(16,185,129,0.12); color: #10B981; }
+  .icon-blue   { background: rgba(59,130,246,0.12); color: #3B82F6; }
+  .icon-amber  { background: rgba(245,158,11,0.12); color: #F59E0B; }
+
+  .stat-number {
+    font-family: 'Syne', sans-serif; font-weight: 800;
+    font-size: 2rem; color: #1A1A2E; margin-bottom: 0.2rem; line-height: 1;
+  }
+  .stat-label { color: #6B7280; font-size: 0.82rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.4px; }
+
+  .revenue-card {
+    background: linear-gradient(135deg, #FF5722, #FF8A65);
+    border-radius: 16px; padding: 1.6rem; color: white; border: none; height: 100%;
+  }
+  .revenue-card .rev-label { opacity: 0.85; font-size: 0.82rem; font-weight: 600; margin-bottom: 0.4rem; text-transform: uppercase; letter-spacing: 0.4px; }
+  .revenue-card .rev-amount { font-family: 'Syne',sans-serif; font-weight: 800; font-size: 2rem; line-height: 1; }
+  .revenue-card .rev-sub { opacity: 0.75; font-size: 0.82rem; margin-top: 0.4rem; }
+
+  .section-card {
+    background: white; border-radius: 16px;
+    padding: 1.75rem; border: 1px solid #E5E7EB; height: 100%;
+  }
+  .section-card h5 {
+    font-family: 'Syne', sans-serif; font-weight: 700; font-size: 1rem;
+    margin-bottom: 1.25rem; padding-bottom: 0.75rem;
+    border-bottom: 1px solid #F3F4F6;
+    display: flex; align-items: center; gap: 0.5rem;
+  }
+  .section-card h5 i { color: #FF5722; }
+
+  .route-row {
+    display: flex; align-items: center; gap: 0.75rem;
+    padding: 0.65rem 0; border-bottom: 1px dashed #F3F4F6;
+  }
+  .route-row:last-child { border-bottom: none; }
+  .route-cities { flex: 1; }
+  .route-cities .cities { font-weight: 600; font-size: 0.88rem; color: #374151; }
+  .route-bar-bg { height: 4px; background: #F3F4F6; border-radius: 2px; margin-top: 0.3rem; }
+  .route-bar    { height: 4px; background: linear-gradient(90deg,#FF5722,#FFB74D); border-radius: 2px; }
+  .route-count  {
+    background: rgba(255,87,34,0.1); color: #FF5722;
+    font-size: 0.78rem; font-weight: 700;
+    padding: 0.2rem 0.65rem; border-radius: 20px; white-space: nowrap;
+  }
+
+  .quick-link {
+    display: flex; align-items: center; gap: 0.75rem;
+    padding: 0.85rem 1rem; border: 1px solid #E5E7EB;
+    border-radius: 12px; text-decoration: none; color: #374151;
+    transition: all 0.2s; font-weight: 600; font-size: 0.88rem; margin-bottom: 0.6rem;
+  }
+  .quick-link:hover { border-color: #FF5722; color: #FF5722; background: rgba(255,87,34,0.04); }
+  .quick-link i { font-size: 1.1rem; color: #FF5722; }
+  .quick-link .arrow { margin-left: auto; color: #D1D5DB; }
+  .quick-link:hover .arrow { color: #FF5722; }
+
+  .dash-table th {
+    font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.5px;
+    color: #9CA3AF; font-weight: 700; border: none !important;
+    padding: 0.6rem 1rem !important; background: #FAFAFA;
+  }
+  .dash-table td {
+    padding: 0.8rem 1rem !important; font-size: 0.88rem;
+    vertical-align: middle; border-color: #F3F4F6 !important;
+  }
+  .dash-table tbody tr:hover { background: #FFFBF9; }
+
+  .bid { font-family:'Syne',sans-serif; font-weight:700; color:#FF5722; font-size:0.85rem; }
+  .badge-ok { background:#D1FAE5; color:#065F46; border-radius:20px; padding:0.2rem 0.7rem; font-size:0.72rem; font-weight:700; white-space:nowrap; }
+  .badge-no { background:#FEE2E2; color:#991B1B; border-radius:20px; padding:0.2rem 0.7rem; font-size:0.72rem; font-weight:700; white-space:nowrap; }
+  .seat-pill { background:rgba(255,87,34,0.1); color:#FF5722; border-radius:6px; padding:0.15rem 0.55rem; font-weight:700; font-size:0.82rem; }
+</style>
+{% endblock %}
+
+{% block content %}
+
+<div class="dash-header">
+  <div class="container">
+    <div class="d-flex align-items-center justify-content-between flex-wrap gap-3">
+      <div>
+        <h1><i class="bi bi-speedometer2 me-2" style="color:#FF5722"></i>Admin Dashboard</h1>
+        <p>GoBye operations at a glance</p>
+      </div>
+      <a href="/admin/" target="_blank"
+         style="background:rgba(255,255,255,0.12);color:white;border:1px solid rgba(255,255,255,0.2);border-radius:8px;padding:0.5rem 1.25rem;font-weight:600;text-decoration:none;font-size:0.9rem;">
+        <i class="bi bi-gear me-1"></i> GoBye Admin
+      </a>
+    </div>
+  </div>
+</div>
+
+<div class="container pb-5">
+
+ <!-- STAT CARDS — clickable -->
+<div class="row g-3 mb-4">
+  <div class="col-6 col-md-3">
+    <a href="{% url 'admin_bus_list' %}" style="text-decoration:none;">
+      <div class="stat-card" style="cursor:pointer;">
+        <div class="stat-icon icon-orange"><i class="bi bi-bus-front-fill"></i></div>
+        <div class="stat-number">{{ total_buses }}</div>
+        <div class="stat-label">Total Buses</div>
+        <div style="font-size:0.75rem;color:#FF5722;margin-top:0.4rem;font-weight:600;">
+          View all buses →
+        </div>
+      </div>
+    </a>
+  </div>
+  <div class="col-6 col-md-3">
+    <a href="{% url 'admin_confirmed_bookings' %}" style="text-decoration:none;">
+      <div class="stat-card" style="cursor:pointer;">
+        <div class="stat-icon icon-green"><i class="bi bi-ticket-perforated-fill"></i></div>
+        <div class="stat-number">{{ total_bookings }}</div>
+        <div class="stat-label">Confirmed Bookings</div>
+        <div style="font-size:0.75rem;color:#10B981;margin-top:0.4rem;font-weight:600;">
+          View all bookings →
+        </div>
+      </div>
+    </a>
+  </div>
+  <div class="col-6 col-md-3">
+    <div class="revenue-card">
+      <div class="rev-label">Total Revenue</div>
+      <div class="rev-amount">₹{{ total_revenue|floatformat:0 }}</div>
+      <div class="rev-sub">from confirmed tickets</div>
+    </div>
+  </div>
+  <div class="col-6 col-md-3">
+    <div class="stat-card">
+      <div class="stat-icon icon-amber"><i class="bi bi-map-fill"></i></div>
+      <div class="stat-number">{{ route_stats|length }}</div>
+      <div class="stat-label">Active Routes</div>
+    </div>
+  </div>
+</div>
+
+  <!-- MIDDLE ROW -->
+  <div class="row g-4 mb-4">
+
+    <!-- TOP ROUTES -->
+    <div class="col-lg-4">
+      <div class="section-card">
+        <h5><i class="bi bi-bar-chart-fill"></i> Top Routes</h5>
+        {% if route_stats %}
+          {% for stat in route_stats %}
+          <div class="route-row">
+            <div class="route-cities">
+              <div class="cities">{{ stat.schedule__route__source }} → {{ stat.schedule__route__destination }}</div>
+              <div class="route-bar-bg">
+                <div class="route-bar" data-width="{% widthratio stat.total route_stats.0.total 100 %}"></div>
+              </div>
+            </div>
+            <span class="route-count">{{ stat.total }} booking{{ stat.total|pluralize }}</span>
+          </div>
+          {% endfor %}
+        {% else %}
+          <div class="text-center text-muted py-4">
+            <i class="bi bi-bar-chart" style="font-size:2rem;display:block;margin-bottom:0.5rem;opacity:0.3;"></i>
+            No booking data yet.
+          </div>
+        {% endif %}
+      </div>
+    </div>
+
+    <!-- QUICK ACTIONS -->
+    <div class="col-lg-4">
+      <div class="section-card">
+        <h5><i class="bi bi-lightning-fill"></i> Quick Actions</h5>
+        <a class="quick-link" href="/admin/booking/bus/add/" target="_blank">
+          <i class="bi bi-plus-circle-fill"></i> Add New Bus
+          <i class="bi bi-arrow-right arrow"></i>
+        </a>
+        <a class="quick-link" href="/admin/booking/route/add/" target="_blank">
+          <i class="bi bi-plus-circle-fill"></i> Add New Route
+          <i class="bi bi-arrow-right arrow"></i>
+        </a>
+        <a class="quick-link" href="/admin/booking/schedule/add/" target="_blank">
+          <i class="bi bi-calendar-plus-fill"></i> Add Schedule
+          <i class="bi bi-arrow-right arrow"></i>
+        </a>
+        <a class="quick-link" href="/admin/booking/bus/" target="_blank">
+          <i class="bi bi-bus-front"></i> Manage Buses
+          <i class="bi bi-arrow-right arrow"></i>
+        </a>
+        <a class="quick-link" href="/admin/booking/booking/" target="_blank">
+          <i class="bi bi-ticket-perforated"></i> All Bookings
+          <i class="bi bi-arrow-right arrow"></i>
+        </a>
+        <a class="quick-link" href="/admin/auth/user/" target="_blank">
+          <i class="bi bi-people-fill"></i> Manage Users
+          <i class="bi bi-arrow-right arrow"></i>
+        </a>
+      </div>
+    </div>
+
+    <!-- SUMMARY -->
+    <div class="col-lg-4">
+      <div class="section-card">
+        <h5><i class="bi bi-info-circle-fill"></i> Summary</h5>
+        <div style="display:flex;flex-direction:column;gap:0.75rem;">
+          <div style="display:flex;justify-content:space-between;padding:0.6rem 0;border-bottom:1px dashed #F3F4F6;">
+            <span style="color:#6B7280;font-size:0.88rem;">Total Buses</span>
+            <span style="font-weight:700;">{{ total_buses }}</span>
+          </div>
+          <div style="display:flex;justify-content:space-between;padding:0.6rem 0;border-bottom:1px dashed #F3F4F6;">
+            <span style="color:#6B7280;font-size:0.88rem;">Confirmed Bookings</span>
+            <span style="font-weight:700;color:#10B981;">{{ total_bookings }}</span>
+          </div>
+          <div style="display:flex;justify-content:space-between;padding:0.6rem 0;border-bottom:1px dashed #F3F4F6;">
+            <span style="color:#6B7280;font-size:0.88rem;">Active Routes</span>
+            <span style="font-weight:700;color:#3B82F6;">{{ route_stats|length }}</span>
+          </div>
+          <div style="display:flex;justify-content:space-between;padding:0.6rem 0;">
+            <span style="color:#6B7280;font-size:0.88rem;">Total Revenue</span>
+            <span style="font-weight:800;color:#FF5722;font-family:'Syne',sans-serif;">₹{{ total_revenue|floatformat:0 }}</span>
+          </div>
+        </div>
+        <div style="margin-top:1.5rem;padding:1rem;background:#FFFBF9;border-radius:10px;border:1px dashed rgba(255,87,34,0.3);">
+          <div style="font-size:0.78rem;color:#9CA3AF;margin-bottom:0.25rem;">Avg revenue per booking</div>
+          <div style="font-family:'Syne',sans-serif;font-weight:800;font-size:1.25rem;color:#FF5722;">
+            {% if total_bookings > 0 %}₹{% widthratio total_revenue total_bookings 1 %}{% else %}₹0{% endif %}
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- RECENT BOOKINGS TABLE -->
+  <div class="section-card">
+    <h5><i class="bi bi-clock-history"></i> Recent Bookings</h5>
+    {% if recent_bookings %}
+    <div class="table-responsive">
+      <table class="table dash-table table-hover mb-0">
+        <thead>
+          <tr>
+            <th>Booking ID</th>
+            <th>Passenger</th>
+            <th>User</th>
+            <th>Route</th>
+            <th>Bus</th>
+            <th>Date</th>
+            <th>Seat</th>
+            <th>Amount</th>
+            <th>Status</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for b in recent_bookings %}
+          <tr>
+            <td><span class="bid">{{ b.booking_id }}</span></td>
+            <td>{{ b.passenger_name|default:"—" }}</td>
+            <td>{{ b.user.username }}</td>
+            <td style="font-size:0.82rem;white-space:nowrap;">{{ b.schedule.route.source }} → {{ b.schedule.route.destination }}</td>
+            <td style="font-size:0.82rem;">{{ b.schedule.bus.name }}</td>
+            <td style="white-space:nowrap;">{{ b.schedule.date }}</td>
+            <td><span class="seat-pill">{{ b.seat_number }}</span></td>
+            <td style="font-weight:700;color:#FF5722;">₹{{ b.schedule.price }}</td>
+            <td>
+              {% if b.status == 'CONFIRMED' %}
+                <span class="badge-ok"><i class="bi bi-check-circle-fill me-1"></i>Confirmed</span>
+              {% else %}
+                <span class="badge-no"><i class="bi bi-x-circle-fill me-1"></i>Cancelled</span>
+              {% endif %}
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}
+    <div class="text-center text-muted py-5">
+      <i class="bi bi-ticket-perforated" style="font-size:2.5rem;display:block;margin-bottom:0.75rem;opacity:0.25;"></i>
+      No bookings recorded yet.
+    </div>
+    {% endif %}
+  </div>
+
+</div>
+{% endblock %}

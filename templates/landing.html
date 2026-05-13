@@ -1,0 +1,550 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>GoBye Bus Booking — Book Your Journey</title>
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet"/>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet"/>
+  <style>
+    :root {
+      --primary: #FF5722;
+      --primary-dark: #E64A19;
+      --secondary: #1A1A2E;
+      --accent: #FFC107;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: 'DM Sans', sans-serif; overflow-x: hidden; }
+
+    /* NAV */
+    .land-nav {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+      padding: 1.25rem 0;
+      background: transparent;
+      transition: background 0.3s;
+    }
+    .land-nav.scrolled {
+      background: var(--secondary);
+      box-shadow: 0 2px 20px rgba(0,0,0,0.2);
+    }
+    .brand {
+      font-family: 'Syne', sans-serif;
+      font-weight: 800; font-size: 1.5rem; color: white;
+      text-decoration: none;
+    }
+    .brand span { color: var(--primary); }
+
+    /* HERO */
+    .hero {
+      min-height: 100vh;
+      background: linear-gradient(135deg, #1A1A2E 0%, #16213E 50%, #0F3460 100%);
+      display: flex; align-items: center;
+      position: relative; overflow: hidden;
+    }
+    .hero::before {
+      content: '';
+      position: absolute; inset: 0;
+      background: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23ffffff' fill-opacity='0.03'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+    }
+
+    /* Floating bus shapes */
+    .float-shape {
+      position: absolute;
+      border-radius: 50%;
+      opacity: 0.06;
+      animation: float 6s ease-in-out infinite;
+    }
+    .float-shape:nth-child(1) { width: 400px; height: 400px; background: var(--primary); top: -100px; right: -100px; animation-delay: 0s; }
+    .float-shape:nth-child(2) { width: 250px; height: 250px; background: var(--accent); bottom: 50px; left: -50px; animation-delay: 2s; }
+    .float-shape:nth-child(3) { width: 150px; height: 150px; background: #4FC3F7; top: 40%; right: 10%; animation-delay: 4s; }
+
+    @keyframes float {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-20px); }
+    }
+
+    .hero-content { position: relative; z-index: 2; }
+    .hero-badge {
+      display: inline-flex; align-items: center; gap: 0.5rem;
+      background: rgba(255,87,34,0.2);
+      border: 1px solid rgba(255,87,34,0.4);
+      color: #FF8A65;
+      padding: 0.4rem 1rem;
+      border-radius: 20px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      margin-bottom: 1.5rem;
+    }
+    .hero h1 {
+      font-family: 'Syne', sans-serif;
+      font-size: clamp(2.5rem, 6vw, 4.5rem);
+      font-weight: 800;
+      color: white;
+      line-height: 1.1;
+      margin-bottom: 1.5rem;
+    }
+    .hero h1 em {
+      color: var(--primary);
+      font-style: normal;
+    }
+    .hero p {
+      color: rgba(255,255,255,0.7);
+      font-size: 1.15rem;
+      max-width: 500px;
+      line-height: 1.7;
+      margin-bottom: 2.5rem;
+    }
+
+    .hero-btns { display: flex; gap: 1rem; flex-wrap: wrap; }
+
+    .btn-hero-primary {
+      background: var(--primary);
+      color: white;
+      border: none;
+      padding: 1rem 2.5rem;
+      border-radius: 12px;
+      font-weight: 700;
+      font-size: 1rem;
+      font-family: 'DM Sans', sans-serif;
+      text-decoration: none;
+      transition: all 0.2s;
+      display: inline-flex; align-items: center; gap: 0.5rem;
+    }
+    .btn-hero-primary:hover {
+      background: var(--primary-dark);
+      color: white;
+      transform: translateY(-2px);
+      box-shadow: 0 12px 32px rgba(255,87,34,0.35);
+    }
+    .btn-hero-outline {
+      background: transparent;
+      color: white;
+      border: 2px solid rgba(255,255,255,0.3);
+      padding: 1rem 2.5rem;
+      border-radius: 12px;
+      font-weight: 600;
+      font-size: 1rem;
+      font-family: 'DM Sans', sans-serif;
+      text-decoration: none;
+      transition: all 0.2s;
+      display: inline-flex; align-items: center; gap: 0.5rem;
+    }
+    .btn-hero-outline:hover {
+      border-color: white;
+      background: rgba(255,255,255,0.1);
+      color: white;
+    }
+
+    .hero-stats {
+      display: flex; gap: 2.5rem; flex-wrap: wrap;
+      margin-top: 3rem;
+      padding-top: 2rem;
+      border-top: 1px solid rgba(255,255,255,0.1);
+    }
+    .stat-item { text-align: center; }
+    .stat-num {
+      font-family: 'Syne', sans-serif;
+      font-size: 1.75rem;
+      font-weight: 800;
+      color: white;
+      display: block;
+    }
+    .stat-label { color: rgba(255,255,255,0.5); font-size: 0.8rem; font-weight: 500; }
+
+    /* BUS VISUAL */
+    .hero-visual {
+      position: relative; z-index: 2;
+      text-align: center;
+    }
+    .bus-card {
+      background: rgba(255,255,255,0.07);
+      border: 1px solid rgba(255,255,255,0.12);
+      backdrop-filter: blur(12px);
+      border-radius: 24px;
+      padding: 2rem;
+      max-width: 400px;
+      margin: 0 auto;
+    }
+    .bus-icon-large {
+      font-size: 5rem;
+      color: var(--primary);
+      display: block;
+      margin-bottom: 1rem;
+      animation: bounce 2s ease-in-out infinite;
+    }
+    @keyframes bounce {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-10px); }
+    }
+
+    .route-pill {
+      display: flex; align-items: center; justify-content: center; gap: 0.75rem;
+      background: rgba(255,255,255,0.08);
+      border-radius: 12px;
+      padding: 0.75rem 1.5rem;
+      margin: 0.75rem 0;
+      color: white;
+      font-weight: 600;
+    }
+    .route-pill .city { font-size: 1.1rem; font-family: 'Syne', sans-serif; }
+    .route-pill .arrow { color: var(--primary); font-size: 1.2rem; }
+
+    /* FEATURES SECTION */
+    .features-section {
+      padding: 6rem 0;
+      background: #F8F7F4;
+    }
+    .section-label {
+      font-size: 0.8rem;
+      font-weight: 700;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      color: var(--primary);
+      margin-bottom: 0.75rem;
+    }
+    .section-title {
+      font-family: 'Syne', sans-serif;
+      font-size: clamp(1.75rem, 3vw, 2.5rem);
+      font-weight: 800;
+      color: var(--secondary);
+      margin-bottom: 1rem;
+    }
+
+    .feature-card {
+      background: white;
+      border-radius: 20px;
+      padding: 2rem;
+      border: 1px solid #E5E7EB;
+      transition: all 0.3s;
+      height: 100%;
+    }
+    .feature-card:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 16px 40px rgba(0,0,0,0.1);
+      border-color: var(--primary);
+    }
+    .feature-icon {
+      width: 56px; height: 56px;
+      background: rgba(255,87,34,0.1);
+      border-radius: 14px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.5rem;
+      color: var(--primary);
+      margin-bottom: 1.25rem;
+    }
+    .feature-card h5 {
+      font-weight: 700; margin-bottom: 0.5rem;
+      font-family: 'Syne', sans-serif;
+    }
+    .feature-card p { color: #6B7280; font-size: 0.9rem; line-height: 1.6; margin: 0; }
+
+    /* HOW IT WORKS */
+    .how-section {
+      padding: 6rem 0;
+      background: var(--secondary);
+      color: white;
+    }
+    .step-card {
+      text-align: center;
+      padding: 1.5rem;
+    }
+    .step-number {
+      width: 56px; height: 56px;
+      background: var(--primary);
+      border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-family: 'Syne', sans-serif;
+      font-weight: 800;
+      font-size: 1.25rem;
+      color: white;
+      margin: 0 auto 1.25rem;
+    }
+    .step-card h5 {
+      font-family: 'Syne', sans-serif;
+      font-weight: 700;
+      margin-bottom: 0.5rem;
+    }
+    .step-card p { color: rgba(255,255,255,0.6); font-size: 0.9rem; }
+    .step-connector {
+      position: absolute;
+      top: 28px; left: calc(50% + 28px);
+      right: calc(-50% + 28px);
+      height: 2px;
+      background: linear-gradient(90deg, var(--primary), rgba(255,87,34,0.2));
+    }
+
+    /* ROUTES */
+    .routes-section { padding: 5rem 0; background: #F8F7F4; }
+    .route-card {
+      background: white;
+      border-radius: 16px;
+      padding: 1.5rem;
+      border: 1px solid #E5E7EB;
+      display: flex; align-items: center; gap: 1rem;
+      transition: all 0.2s;
+      cursor: pointer;
+      text-decoration: none;
+      color: var(--secondary);
+    }
+    .route-card:hover {
+      border-color: var(--primary);
+      box-shadow: 0 8px 24px rgba(255,87,34,0.15);
+      color: var(--secondary);
+    }
+    .route-icon {
+      width: 48px; height: 48px;
+      background: rgba(255,87,34,0.1);
+      border-radius: 12px;
+      display: flex; align-items: center; justify-content: center;
+      color: var(--primary);
+      font-size: 1.25rem;
+      flex-shrink: 0;
+    }
+
+    /* CTA */
+    .cta-section {
+      padding: 6rem 0;
+      background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+      text-align: center;
+    }
+    .cta-section h2 {
+      font-family: 'Syne', sans-serif;
+      font-weight: 800;
+      color: white;
+      font-size: clamp(1.75rem, 3vw, 2.5rem);
+      margin-bottom: 1rem;
+    }
+    .cta-section p { color: rgba(255,255,255,0.8); font-size: 1.1rem; margin-bottom: 2rem; }
+
+    .btn-cta {
+      background: white;
+      color: var(--primary);
+      border: none;
+      padding: 1rem 3rem;
+      border-radius: 12px;
+      font-weight: 700;
+      font-size: 1rem;
+      font-family: 'DM Sans', sans-serif;
+      text-decoration: none;
+      transition: all 0.2s;
+      display: inline-flex; align-items: center; gap: 0.5rem;
+    }
+    .btn-cta:hover {
+      color: var(--primary-dark);
+      transform: translateY(-2px);
+      box-shadow: 0 12px 32px rgba(0,0,0,0.15);
+    }
+
+    /* LANDING NAV LINKS */
+    .land-nav-link {
+      color: rgba(255,255,255,0.8);
+      text-decoration: none;
+      font-weight: 500;
+      padding: 0.5rem 1rem;
+      border-radius: 8px;
+      transition: all 0.2s;
+    }
+    .land-nav-link:hover { color: white; background: rgba(255,255,255,0.1); }
+  </style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav class="land-nav" id="landNav">
+  <div class="container">
+    <div class="d-flex justify-content-between align-items-center">
+      <a class="brand" href="#"><i class="bi bi-bus-front-fill me-2"></i>Swift<span>Bus</span></a>
+      <div class="d-flex align-items-center gap-2">
+        <a href="{% url 'login' %}" class="land-nav-link">Login</a>
+        <a href="{% url 'register' %}" class="btn-hero-primary" style="padding:0.6rem 1.5rem;">
+          Get Started <i class="bi bi-arrow-right"></i>
+        </a>
+      </div>
+    </div>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="float-shape"></div>
+  <div class="float-shape"></div>
+  <div class="float-shape"></div>
+  <div class="container">
+    <div class="row align-items-center g-5">
+      <div class="col-lg-7 hero-content">
+        <div class="hero-badge">
+          <i class="bi bi-lightning-fill"></i> India's Fast Bus Booking Platform
+        </div>
+        <h1>
+          Travel <em>Smarter,</em><br/>Book <em>Faster.</em>
+        </h1>
+        <p>
+          Book bus tickets across India in seconds. Choose your seat, travel your way —
+          with real-time availability and instant confirmation.
+        </p>
+        <div class="hero-btns">
+          <a href="{% url 'register' %}" class="btn-hero-primary">
+            <i class="bi bi-ticket-perforated-fill"></i> Book Now — It's Free
+          </a>
+          <a href="{% url 'login' %}" class="btn-hero-outline">
+            <i class="bi bi-person"></i> Sign In
+          </a>
+        </div>
+        <div class="hero-stats">
+          <div class="stat-item">
+            <span class="stat-num">50+</span>
+            <span class="stat-label">Routes</span>
+          </div>
+          <div class="stat-item">
+            <span class="stat-num">10K+</span>
+            <span class="stat-label">Passengers</span>
+          </div>
+          <div class="stat-item">
+            <span class="stat-num">99%</span>
+            <span class="stat-label">On Time</span>
+          </div>
+          <div class="stat-item">
+            <span class="stat-num">4.9★</span>
+            <span class="stat-label">Rating</span>
+          </div>
+        </div>
+      </div>
+      <div class="col-lg-5 hero-visual">
+        <div class="bus-card">
+          <i class="bi bi-bus-front-fill bus-icon-large"></i>
+          <div class="route-pill">
+            <span class="city">Mumbai</span>
+            <i class="bi bi-arrow-right arrow"></i>
+            <span class="city">Pune</span>
+          </div>
+          <div class="route-pill">
+            <span class="city">Delhi</span>
+            <i class="bi bi-arrow-right arrow"></i>
+            <span class="city">Agra</span>
+          </div>
+          <div class="route-pill">
+            <span class="city">Bangalore</span>
+            <i class="bi bi-arrow-right arrow"></i>
+            <span class="city">Chennai</span>
+          </div>
+          <div class="mt-3 text-center">
+            <small style="color:rgba(255,255,255,0.4);">+ many more routes available</small>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FEATURES -->
+<section class="features-section">
+  <div class="container">
+    <div class="text-center mb-5">
+      <div class="section-label">Why GoBye</div>
+      <h2 class="section-title">Everything you need for a great journey</h2>
+      <p class="text-muted" style="max-width:520px;margin:0 auto;">From booking to boarding, we've made every step simple, fast, and reliable.</p>
+    </div>
+    <div class="row g-4">
+      <div class="col-md-6 col-lg-3">
+        <div class="feature-card">
+          <div class="feature-icon"><i class="bi bi-lightning-fill"></i></div>
+          <h5>Instant Booking</h5>
+          <p>Book your seat in under 60 seconds with real-time seat availability.</p>
+        </div>
+      </div>
+      <div class="col-md-6 col-lg-3">
+        <div class="feature-card">
+          <div class="feature-icon"><i class="bi bi-geo-alt-fill"></i></div>
+          <h5>Live Seat Maps</h5>
+          <p>See exactly which seats are available and pick your favourite spot.</p>
+        </div>
+      </div>
+      <div class="col-md-6 col-lg-3">
+        <div class="feature-card">
+          <div class="feature-icon"><i class="bi bi-shield-check-fill"></i></div>
+          <h5>Secure Payments</h5>
+          <p>Your payments are safe with bank-grade encryption and fraud protection.</p>
+        </div>
+      </div>
+      <div class="col-md-6 col-lg-3">
+        <div class="feature-card">
+          <div class="feature-icon"><i class="bi bi-phone-fill"></i></div>
+          <h5>Digital Tickets</h5>
+          <p>Get your ticket instantly on your device — no printing needed.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- HOW IT WORKS -->
+<section class="how-section">
+  <div class="container">
+    <div class="text-center mb-5">
+      <div class="section-label" style="color: var(--accent);">How It Works</div>
+      <h2 class="section-title" style="color:white;">Book in 4 easy steps</h2>
+    </div>
+    <div class="row g-4">
+      <div class="col-md-3">
+        <div class="step-card">
+          <div class="step-number">1</div>
+          <h5>Search</h5>
+          <p>Enter your source, destination and travel date.</p>
+        </div>
+      </div>
+      <div class="col-md-3">
+        <div class="step-card">
+          <div class="step-number">2</div>
+          <h5>Choose Bus</h5>
+          <p>Pick from available buses based on time and price.</p>
+        </div>
+      </div>
+      <div class="col-md-3">
+        <div class="step-card">
+          <div class="step-number">3</div>
+          <h5>Select Seat</h5>
+          <p>Pick your preferred seat from the live seat layout.</p>
+        </div>
+      </div>
+      <div class="col-md-3">
+        <div class="step-card">
+          <div class="step-number">4</div>
+          <h5>Confirm</h5>
+          <p>Pay and get your ticket instantly on your screen.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CTA -->
+<section class="cta-section">
+  <div class="container">
+    <h2>Ready to travel smarter?</h2>
+    <p>Join thousands of travellers who trust GoBye every day.</p>
+    <a href="{% url 'register' %}" class="btn-cta">
+      Create Free Account <i class="bi bi-arrow-right"></i>
+    </a>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer style="background:#0F0F1A; padding:2rem 0; text-align:center; color:rgba(255,255,255,0.5); font-size:0.85rem;">
+  <div class="container">
+    <div class="mb-2" style="font-family:'Syne',sans-serif; font-weight:700; color:white; font-size:1.1rem;">
+      <i class="bi bi-bus-front-fill me-2" style="color:#FF5722"></i>GoBye
+    </div>
+    © 2025 GoBye · Safe Travel Across India
+  </div>
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+  window.addEventListener('scroll', () => {
+    const nav = document.getElementById('landNav');
+    nav.classList.toggle('scrolled', window.scrollY > 50);
+  });
+</script>
+</body>
+</html>

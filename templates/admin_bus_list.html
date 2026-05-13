@@ -1,0 +1,317 @@
+{% extends 'base.html' %}
+{% block title %}Bus List — GoBye Admin{% endblock %}
+
+{% block extra_css %}
+<style>
+  .page-header {
+    background: linear-gradient(135deg, #1A1A2E, #0F3460);
+    padding: 2.5rem 0;
+    color: white;
+    margin-bottom: 2rem;
+  }
+  .page-header h1 { font-weight: 800; font-size: 1.75rem; margin-bottom: 0.25rem; }
+  .page-header p  { color: rgba(255,255,255,0.55); margin: 0; }
+
+  .back-link {
+    display: inline-flex; align-items: center; gap: 0.5rem;
+    color: rgba(255,255,255,0.7); text-decoration: none;
+    font-weight: 600; margin-bottom: 1rem; font-size: 0.9rem;
+    transition: color 0.2s;
+  }
+  .back-link:hover { color: white; }
+
+  .bus-card {
+    background: white; border-radius: 20px;
+    border: 1px solid #E5E7EB; overflow: hidden;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.06);
+    margin-bottom: 1.5rem; transition: all 0.2s;
+  }
+  .bus-card:hover {
+    box-shadow: 0 8px 32px rgba(0,0,0,0.1);
+    transform: translateY(-2px);
+  }
+
+  .bus-card-header {
+    background: linear-gradient(135deg, #1A1A2E, #16213E);
+    padding: 1.25rem 1.75rem;
+    display: flex; align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap; gap: 0.75rem;
+  }
+  .bus-name   { font-family:'Syne',sans-serif; font-weight:800; font-size:1.1rem; color:white; }
+  .bus-number { color:rgba(255,255,255,0.55); font-size:0.82rem; margin-top:0.1rem; }
+
+  .bus-type-badge {
+    padding: 0.3rem 0.9rem; border-radius: 20px;
+    font-size: 0.75rem; font-weight: 700;
+    background: rgba(255,87,34,0.2); color: #FF8A65;
+    border: 1px solid rgba(255,87,34,0.3);
+  }
+
+  .bus-meta-strip {
+    background: #F9FAFB; padding: 0.85rem 1.75rem;
+    display: flex; gap: 2rem; flex-wrap: wrap;
+    border-bottom: 1px solid #E5E7EB;
+  }
+  .meta-chip {
+    display: flex; align-items: center; gap: 0.4rem;
+    font-size: 0.85rem; color: #6B7280; font-weight: 500;
+  }
+  .meta-chip i { color: #FF5722; }
+
+  .route-table-wrap { padding: 1.25rem 1.75rem; }
+  .route-table-wrap h6 {
+    font-family: 'Syne', sans-serif; font-weight: 700;
+    margin-bottom: 1rem; font-size: 0.9rem; color: #374151;
+    text-transform: uppercase; letter-spacing: 0.4px;
+  }
+
+  .route-row-item {
+    display: flex; align-items: center; gap: 1rem;
+    padding: 0.85rem 1rem; background: #F9FAFB;
+    border-radius: 12px; margin-bottom: 0.6rem;
+    border: 1px solid #F3F4F6; flex-wrap: wrap;
+    transition: border-color 0.15s;
+  }
+  .route-row-item:hover { border-color: #FF5722; background: #FFFBF9; }
+
+  .route-info  { flex: 2; min-width: 180px; }
+  .route-name  { font-weight: 700; font-size: 0.9rem; color: #1A1A2E; margin-bottom: 0.2rem; }
+  .route-date  { color: #6B7280; font-size: 0.78rem; }
+  .route-date i { color: #FF5722; font-size: 0.7rem; }
+
+  .daily-badge {
+    display: inline-flex; align-items: center; gap: 0.3rem;
+    background: #EFF6FF; color: #1D4ED8;
+    border: 1px solid #BFDBFE;
+    border-radius: 20px; padding: 0.15rem 0.6rem;
+    font-size: 0.7rem; font-weight: 700; margin-left: 0.4rem;
+  }
+
+  /* SEATS BAR — width set via data attribute in JS */
+  .seats-bar-wrap  { flex: 1; min-width: 140px; }
+  .seats-bar-bg    { height: 6px; background: #E5E7EB; border-radius: 3px; margin-bottom: 0.3rem; overflow: hidden; }
+  .seats-bar-fill  { height: 6px; border-radius: 3px; background: linear-gradient(90deg,#FF5722,#FFB74D); width: 0%; transition: width 0.6s ease; }
+  .seats-text      { font-size: 0.75rem; color: #6B7280; font-weight: 600; }
+
+  .avail-badge {
+    padding: 0.25rem 0.8rem; border-radius: 20px;
+    font-size: 0.75rem; font-weight: 700; white-space: nowrap;
+  }
+  .avail-ok   { background: #D1FAE5; color: #065F46; }
+  .avail-few  { background: #FEF3C7; color: #92400E; }
+  .avail-full { background: #FEE2E2; color: #991B1B; }
+
+  .no-routes {
+    text-align: center; padding: 2rem; color: #9CA3AF;
+    background: #FAFAFA; border-radius: 10px;
+  }
+  .no-routes i { font-size: 2rem; display: block; margin-bottom: 0.5rem; opacity: 0.3; }
+
+  .add-btn {
+    background: #FF5722; color: white; border-radius: 10px;
+    padding: 0.6rem 1.5rem; font-weight: 700; text-decoration: none;
+    font-size: 0.88rem; display: inline-flex; align-items: center;
+    gap: 0.5rem; transition: all 0.2s;
+  }
+  .add-btn:hover { background: #E64A19; color: white; transform: translateY(-1px); }
+  .add-btn.dark  { background: #1A1A2E; }
+  .add-btn.dark:hover { background: #0F3460; }
+
+  .empty-state {
+    text-align: center; padding: 5rem 2rem;
+    background: white; border-radius: 20px; border: 2px dashed #E5E7EB;
+  }
+  .empty-state i { font-size: 3.5rem; color: #E5E7EB; display: block; margin-bottom: 1rem; }
+</style>
+{% endblock %}
+
+{% block content %}
+
+<!-- PAGE HEADER -->
+<div class="page-header">
+  <div class="container">
+    <a href="{% url 'admin_dashboard' %}" class="back-link">
+      <i class="bi bi-arrow-left"></i> Back to Dashboard
+    </a>
+    <h1>
+      <i class="bi bi-bus-front-fill me-2" style="color:#FF5722"></i>
+      All Buses & Routes
+    </h1>
+    <p>{{ bus_data|length }} bus{{ bus_data|length|pluralize:"es" }} registered on GoBye</p>
+  </div>
+</div>
+
+<div class="container pb-5">
+
+  <!-- ACTION BAR -->
+  <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
+    <p class="text-muted mb-0" style="font-size:0.88rem;">
+      All buses with their schedules and live seat availability
+    </p>
+    <div class="d-flex gap-2 flex-wrap">
+      <a href="/admin/booking/schedule/add/" target="_blank" class="add-btn dark">
+        <i class="bi bi-calendar-plus-fill"></i> Add Schedule
+      </a>
+      <a href="/admin/booking/bus/add/" target="_blank" class="add-btn">
+        <i class="bi bi-plus-circle-fill"></i> Add New Bus
+      </a>
+    </div>
+  </div>
+
+  {% if bus_data %}
+
+    {% for item in bus_data %}
+    <div class="bus-card">
+
+      <!-- HEADER -->
+      <div class="bus-card-header">
+        <div>
+          <div class="bus-name">
+            <i class="bi bi-bus-front-fill me-2" style="color:#FF5722;"></i>
+            {{ item.bus.name }}
+          </div>
+          <div class="bus-number">Bus No: {{ item.bus.bus_number }}</div>
+        </div>
+        <span class="bus-type-badge">{{ item.bus.get_bus_type_display }}</span>
+      </div>
+
+      <!-- META STRIP -->
+      <div class="bus-meta-strip">
+        <div class="meta-chip">
+          <i class="bi bi-people-fill"></i>
+          {{ item.bus.total_seats }} Total Seats
+        </div>
+        <div class="meta-chip">
+          <i class="bi bi-map-fill"></i>
+          {{ item.routes|length }} Schedule{{ item.routes|length|pluralize }}
+        </div>
+        {% if item.bus.amenities %}
+        <div class="meta-chip">
+          <i class="bi bi-star-fill"></i>
+          {{ item.bus.amenities|truncatechars:40 }}
+        </div>
+        {% endif %}
+      </div>
+
+      <!-- ROUTES -->
+      <div class="route-table-wrap">
+        <h6>
+          <i class="bi bi-signpost-2-fill me-2" style="color:#FF5722;"></i>
+          Schedules & Routes
+        </h6>
+
+        {% if item.routes %}
+
+          {% for r in item.routes %}
+          <div class="route-row-item">
+
+            <!-- ROUTE INFO -->
+            <div class="route-info">
+              <div class="route-name">
+                <i class="bi bi-geo-alt-fill me-1" style="color:#FF5722;font-size:0.8rem;"></i>
+                {{ r.schedule.route.source }}
+                <i class="bi bi-arrow-right mx-1" style="color:#9CA3AF;font-size:0.75rem;"></i>
+                {{ r.schedule.route.destination }}
+                {% if r.schedule.is_daily %}
+                  <span class="daily-badge">🔄 Daily</span>
+                {% endif %}
+              </div>
+              <div class="route-date">
+                <i class="bi bi-calendar3"></i>
+                {% if r.schedule.is_daily %}
+                  Runs Every Day
+                {% else %}
+                  {{ r.schedule.date }}
+                {% endif %}
+                &nbsp;·&nbsp;
+                <i class="bi bi-clock"></i>
+                {{ r.schedule.departure_time|time:"H:i" }}
+                &nbsp;·&nbsp;
+                ₹{{ r.schedule.price }}
+              </div>
+            </div>
+
+            <!-- SEATS PROGRESS BAR -->
+            <!-- width calculated in JS below using data attributes -->
+            <div class="seats-bar-wrap">
+              <div class="seats-bar-bg">
+                <div class="seats-bar-fill"
+                     data-booked="{{ r.booked }}"
+                     data-total="{{ item.bus.total_seats }}">
+                </div>
+              </div>
+              <div class="seats-text">
+                {{ r.booked }} booked &nbsp;/&nbsp; {{ item.bus.total_seats }} total
+              </div>
+            </div>
+
+            <!-- AVAILABILITY -->
+            <div>
+              {% if r.available == 0 %}
+                <span class="avail-badge avail-full">
+                  <i class="bi bi-x-circle-fill me-1"></i>Sold Out
+                </span>
+              {% elif r.available <= 5 %}
+                <span class="avail-badge avail-few">
+                  <i class="bi bi-exclamation-circle-fill me-1"></i>{{ r.available }} left
+                </span>
+              {% else %}
+                <span class="avail-badge avail-ok">
+                  <i class="bi bi-check-circle-fill me-1"></i>{{ r.available }} available
+                </span>
+              {% endif %}
+            </div>
+
+          </div>
+          {% endfor %}
+
+        {% else %}
+          <div class="no-routes">
+            <i class="bi bi-calendar-x"></i>
+            No schedules added for this bus yet.
+            <div class="mt-2">
+              <a href="/admin/booking/schedule/add/" target="_blank"
+                 style="color:#FF5722;font-weight:600;font-size:0.85rem;text-decoration:none;">
+                <i class="bi bi-plus-circle me-1"></i>Add Schedule
+              </a>
+            </div>
+          </div>
+        {% endif %}
+
+      </div>
+    </div>
+    {% endfor %}
+
+  {% else %}
+    <div class="empty-state">
+      <i class="bi bi-bus-front"></i>
+      <h5 style="font-family:'Syne',sans-serif;font-weight:700;">No buses added yet</h5>
+      <p class="text-muted">Add your first bus to get started.</p>
+      <a href="/admin/booking/bus/add/" target="_blank" class="add-btn mt-3">
+        <i class="bi bi-plus-circle-fill"></i> Add First Bus
+      </a>
+    </div>
+  {% endif %}
+
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  // Calculate seat bar widths in JS — avoids Django widthratio template tag issues
+  document.querySelectorAll('.seats-bar-fill').forEach(function(bar) {
+    const booked = parseInt(bar.dataset.booked) || 0;
+    const total  = parseInt(bar.dataset.total)  || 1;
+    const pct    = Math.min(Math.round((booked / total) * 100), 100);
+    bar.style.width = pct + '%';
+
+    // Change colour when almost full
+    if (pct >= 100) {
+      bar.style.background = '#EF4444';
+    } else if (pct >= 80) {
+      bar.style.background = 'linear-gradient(90deg,#F59E0B,#EF4444)';
+    }
+  });
+</script>
+{% endblock %}

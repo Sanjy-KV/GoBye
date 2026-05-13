@@ -1,0 +1,154 @@
+{% extends 'base.html' %}
+{% block title %}Login — GoBye{% endblock %}
+
+{% block extra_css %}
+<style>
+  .auth-wrapper {
+    min-height: calc(100vh - 72px);
+    display: flex;
+    align-items: center;
+    background: linear-gradient(135deg, #1A1A2E 0%, #16213E 100%);
+    padding: 3rem 0;
+  }
+  .auth-card {
+    background: white;
+    border-radius: 24px;
+    padding: 3rem;
+    box-shadow: 0 32px 80px rgba(0,0,0,0.3);
+    max-width: 460px;
+    width: 100%;
+    margin: 0 auto;
+  }
+  .auth-logo {
+    text-align: center;
+    margin-bottom: 2rem;
+  }
+  .auth-logo .icon {
+    width: 72px; height: 72px;
+    background: rgba(255,87,34,0.1);
+    border-radius: 20px;
+    display: flex; align-items: center; justify-content: center;
+    margin: 0 auto 1rem;
+    font-size: 2rem;
+    color: #FF5722;
+  }
+  .auth-logo h2 {
+    font-family: 'Syne', sans-serif;
+    font-weight: 800;
+    font-size: 1.6rem;
+    margin-bottom: 0.25rem;
+  }
+  .auth-logo p { color: #6B7280; font-size: 0.95rem; margin: 0; }
+
+  .divider {
+    text-align: center;
+    position: relative;
+    margin: 1.5rem 0;
+  }
+  .divider::before {
+    content: '';
+    position: absolute;
+    top: 50%; left: 0; right: 0;
+    height: 1px;
+    background: #E5E7EB;
+  }
+  .divider span {
+    background: white;
+    padding: 0 1rem;
+    position: relative;
+    color: #9CA3AF;
+    font-size: 0.85rem;
+  }
+
+  .input-group-icon {
+    position: relative;
+  }
+  .input-group-icon .form-control {
+    padding-left: 2.75rem;
+  }
+  .input-group-icon .input-icon {
+    position: absolute;
+    left: 0.9rem;
+    top: 50%;
+    transform: translateY(-50%);
+    color: #9CA3AF;
+    z-index: 5;
+  }
+
+  .btn-submit {
+    width: 100%;
+    background: #FF5722;
+    color: white;
+    border: none;
+    padding: 0.875rem;
+    border-radius: 12px;
+    font-weight: 700;
+    font-size: 1rem;
+    font-family: 'DM Sans', sans-serif;
+    transition: all 0.2s;
+    margin-top: 0.5rem;
+  }
+  .btn-submit:hover {
+    background: #E64A19;
+    transform: translateY(-1px);
+    box-shadow: 0 8px 24px rgba(255,87,34,0.3);
+    color: white;
+  }
+
+  .auth-footer {
+    text-align: center;
+    margin-top: 1.5rem;
+    color: #6B7280;
+    font-size: 0.9rem;
+  }
+  .auth-footer a {
+    color: #FF5722;
+    font-weight: 600;
+    text-decoration: none;
+  }
+  .auth-footer a:hover { text-decoration: underline; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="auth-wrapper">
+  <div class="container">
+    <div class="auth-card">
+      <div class="auth-logo">
+        <div class="icon"><i class="bi bi-bus-front-fill"></i></div>
+        <h2>Welcome back!</h2>
+        <p>Sign in to your GoBye account</p>
+      </div>
+
+      <form method="POST" action="{% url 'login' %}" novalidate>
+        {% csrf_token %}
+
+        <div class="mb-3">
+          <label class="form-label">Username</label>
+          <div class="input-group-icon">
+            <i class="bi bi-person input-icon"></i>
+            <input type="text" name="username" class="form-control" placeholder="Enter your username"
+                   value="{{ username|default:'' }}" required autofocus/>
+          </div>
+        </div>
+
+        <div class="mb-3">
+          <label class="form-label">Password</label>
+          <div class="input-group-icon">
+            <i class="bi bi-lock input-icon"></i>
+            <input type="password" name="password" class="form-control" placeholder="Enter your password" required/>
+          </div>
+        </div>
+
+        <button type="submit" class="btn-submit">
+          <i class="bi bi-box-arrow-in-right me-2"></i>Sign In
+        </button>
+      </form>
+
+      <div class="auth-footer">
+        Don't have an account? <a href="{% url 'register' %}">Create one free</a>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

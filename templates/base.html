@@ -1,0 +1,371 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>{% block title %}GoBye — Book Your Journey{% endblock %}</title>
+
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet"/>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet"/>
+
+  <style>
+    :root {
+      --primary: #FF5722;
+      --primary-dark: #E64A19;
+      --secondary: #1A1A2E;
+      --bg: #F8F7F4;
+      --border: #E5E7EB;
+    }
+    * { box-sizing: border-box; }
+    body {
+      font-family: 'DM Sans', sans-serif;
+      background: var(--bg);
+      color: #1A1A2E;
+      min-height: 100vh;
+    }
+    h1,h2,h3,h4,h5 { font-family: 'Syne', sans-serif; }
+
+    /* NAVBAR */
+    .navbar {
+      background: var(--secondary) !important;
+      padding: 0.9rem 0;
+      box-shadow: 0 2px 20px rgba(0,0,0,0.25);
+      position: sticky; top: 0; z-index: 1000;
+    }
+    .navbar-brand {
+      font-family: 'Syne', sans-serif;
+      font-weight: 800; font-size: 1.45rem;
+      color: white !important;
+    }
+    .navbar-brand span { color: var(--primary); }
+
+    .nav-link {
+      font-weight: 500;
+      color: rgba(255,255,255,0.75) !important;
+      padding: 0.45rem 0.9rem !important;
+      border-radius: 8px;
+      transition: all 0.2s;
+      font-size: 0.92rem;
+    }
+    .nav-link:hover { color: white !important; background: rgba(255,255,255,0.09); }
+    .nav-link.active-link { color: white !important; background: rgba(255,255,255,0.15); }
+
+    .nav-admin-link {
+      color: #FFC107 !important;
+      border: 1px solid rgba(255,193,7,0.35);
+    }
+    .nav-admin-link:hover { background: rgba(255,193,7,0.12) !important; }
+
+    .btn-nav-cta {
+      background: var(--primary) !important;
+      color: white !important;
+      font-weight: 700;
+    }
+    .btn-nav-cta:hover { background: var(--primary-dark) !important; }
+
+    /* DROPDOWN */
+    .nav-dropdown-toggle {
+      display: flex; align-items: center; gap: 0.5rem;
+      cursor: pointer;
+      color: rgba(255,255,255,0.75) !important;
+      font-weight: 500; font-size: 0.92rem;
+      padding: 0.45rem 0.9rem !important;
+      border-radius: 8px;
+      border: none; background: none;
+      transition: all 0.2s;
+    }
+    .nav-dropdown-toggle:hover { color: white !important; background: rgba(255,255,255,0.09); }
+
+    .avatar-small {
+      width: 30px; height: 30px;
+      background: rgba(255,87,34,0.25);
+      border: 2px solid rgba(255,87,34,0.5);
+      border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 0.85rem;
+    }
+
+    .custom-dropdown {
+      position: absolute; top: calc(100% + 8px); right: 0;
+      background: white; border-radius: 16px;
+      box-shadow: 0 16px 48px rgba(0,0,0,0.15);
+      border: 1px solid #E5E7EB;
+      min-width: 240px; z-index: 9999;
+      display: none;
+      overflow: hidden;
+    }
+    .custom-dropdown.show { display: block; animation: dropIn 0.2s ease; }
+    @keyframes dropIn {
+      from { opacity: 0; transform: translateY(-8px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    .dropdown-header-section {
+      padding: 1.1rem 1.25rem 0.9rem;
+      background: linear-gradient(135deg, #1A1A2E, #16213E);
+      color: white;
+    }
+    .dropdown-username { font-family:'Syne',sans-serif; font-weight:700; font-size:0.95rem; }
+    .dropdown-email { color: rgba(255,255,255,0.5); font-size:0.78rem; margin-top:0.1rem; }
+
+    .dropdown-item-custom {
+      display: flex; align-items: center; gap: 0.75rem;
+      padding: 0.75rem 1.25rem;
+      color: #374151; text-decoration: none;
+      font-weight: 500; font-size: 0.88rem;
+      transition: all 0.15s; border: none; background: none;
+      width: 100%; text-align: left;
+    }
+    .dropdown-item-custom:hover { background: #F9FAFB; color: #FF5722; }
+    .dropdown-item-custom i { font-size: 1rem; color: #FF5722; width: 18px; }
+    .dropdown-item-custom.danger:hover { background: #FEF2F2; color: #EF4444; }
+    .dropdown-item-custom.danger i { color: #EF4444; }
+    .dropdown-divider { height: 1px; background: #F3F4F6; margin: 0.25rem 0; }
+
+    /* MESSAGES */
+    .messages-container {
+      position: fixed; top: 72px; right: 16px;
+      z-index: 9999; min-width: 300px; max-width: 400px;
+    }
+    .messages-container .alert {
+      border: none; border-radius: 10px; font-weight: 500;
+      box-shadow: 0 8px 32px rgba(0,0,0,0.12);
+      animation: slideIn 0.3s ease;
+    }
+    @keyframes slideIn {
+      from { transform: translateX(120px); opacity: 0; }
+      to   { transform: translateX(0); opacity: 1; }
+    }
+
+    /* BUTTONS */
+    .btn-primary-custom {
+      background: var(--primary); border: none; color: white;
+      font-weight: 700; padding: 0.75rem 2rem; border-radius: 10px;
+      transition: all 0.2s; font-family: 'DM Sans', sans-serif;
+    }
+    .btn-primary-custom:hover {
+      background: var(--primary-dark); color: white;
+      transform: translateY(-1px); box-shadow: 0 8px 24px rgba(255,87,34,0.3);
+    }
+
+    /* FORMS */
+    .form-control, .form-select {
+      border: 2px solid var(--border); border-radius: 10px;
+      padding: 0.75rem 1rem; font-family: 'DM Sans', sans-serif;
+      transition: border-color 0.2s;
+    }
+    .form-control:focus, .form-select:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(255,87,34,0.1);
+    }
+    .form-label { font-weight: 600; font-size: 0.88rem; margin-bottom: 0.35rem; }
+
+    /* FOOTER */
+    footer {
+      background: var(--secondary);
+      color: rgba(255,255,255,0.55);
+      padding: 1.75rem 0; margin-top: 4rem; font-size: 0.85rem;
+    }
+    footer a { color: rgba(255,255,255,0.55); text-decoration: none; }
+    footer a:hover { color: var(--primary); }
+  </style>
+  {% block extra_css %}{% endblock %}
+</head>
+<body>
+
+<!-- ═══════════ NAVBAR ═══════════ -->
+<nav class="navbar navbar-expand-lg">
+  <div class="container">
+    <a class="navbar-brand" href="{% url 'landing' %}">
+      <i class="bi bi-bus-front-fill me-2"></i>Go<span>Bye</span>
+    </a>
+
+    <button class="navbar-toggler border-0 shadow-none" type="button"
+            data-bs-toggle="collapse" data-bs-target="#navMain">
+      <i class="bi bi-list text-white fs-4"></i>
+    </button>
+
+    <div class="collapse navbar-collapse" id="navMain">
+      <ul class="navbar-nav ms-auto align-items-lg-center gap-1">
+
+        {% if user.is_authenticated %}
+
+          <!-- HOME -->
+          <li class="nav-item">
+            <a class="nav-link {% if request.resolver_match.url_name == 'home' %}active-link{% endif %}"
+               href="{% url 'home' %}">
+              <i class="bi bi-house me-1"></i>Home
+            </a>
+          </li>
+
+          <!-- MY BOOKINGS -->
+          <li class="nav-item">
+            <a class="nav-link {% if request.resolver_match.url_name == 'my_bookings' %}active-link{% endif %}"
+               href="{% url 'my_bookings' %}">
+              <i class="bi bi-ticket-perforated me-1"></i>My Bookings
+            </a>
+          </li>
+
+          <!-- ADMIN LINKS — superuser only -->
+          {% if user.is_superuser %}
+          <li class="nav-item">
+            <a class="nav-link nav-admin-link {% if request.resolver_match.url_name == 'admin_dashboard' %}active-link{% endif %}"
+               href="{% url 'admin_dashboard' %}">
+              <i class="bi bi-speedometer2 me-1"></i>Dashboard
+            </a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link nav-admin-link" href="/admin/" target="_blank">
+              <i class="bi bi-gear me-1"></i>GoBye Admin
+            </a>
+          </li>
+          {% endif %}
+
+          <!-- USER DROPDOWN -->
+          <li class="nav-item" style="position:relative;">
+            <button class="nav-dropdown-toggle" id="userMenuBtn" onclick="toggleDropdown()">
+              <div class="avatar-small">{{ user.userprofile.get_avatar }}</div>
+              <span>{{ user.first_name|default:user.username }}</span>
+              {% if user.is_superuser %}
+                <span style="color:#FFC107;font-size:0.7rem;">★</span>
+              {% endif %}
+              <i class="bi bi-chevron-down" style="font-size:0.7rem;opacity:0.6;" id="chevron"></i>
+            </button>
+
+            <!-- DROPDOWN MENU -->
+            <div class="custom-dropdown" id="userDropdown">
+
+              <!-- HEADER -->
+              <div class="dropdown-header-section">
+                <div class="avatar-small" style="width:40px;height:40px;font-size:1.25rem;margin-bottom:0.5rem;">
+                  {{ user.userprofile.get_avatar }}
+                </div>
+                <div class="dropdown-username">
+                  {{ user.get_full_name|default:user.username }}
+                  {% if user.is_superuser %}
+                    <span style="color:#FFC107;font-size:0.7rem;margin-left:3px;">★ Admin</span>
+                  {% endif %}
+                </div>
+                <div class="dropdown-email">{{ user.email|default:"No email set" }}</div>
+              </div>
+
+              <!-- MENU ITEMS -->
+              <a href="{% url 'profile' %}" class="dropdown-item-custom">
+                <i class="bi bi-person-circle"></i> My Profile
+              </a>
+              <a href="{% url 'edit_profile' %}" class="dropdown-item-custom">
+                <i class="bi bi-pencil-square"></i> Edit Profile
+              </a>
+              <a href="{% url 'my_bookings' %}" class="dropdown-item-custom">
+                <i class="bi bi-ticket-perforated"></i> My Bookings
+              </a>
+              <a href="{% url 'change_password' %}" class="dropdown-item-custom">
+                <i class="bi bi-shield-lock"></i> Change Password
+              </a>
+
+              {% if user.is_superuser %}
+              <div class="dropdown-divider"></div>
+              <a href="{% url 'admin_dashboard' %}" class="dropdown-item-custom">
+                <i class="bi bi-speedometer2"></i> Admin Dashboard
+              </a>
+              <a href="/admin/" target="_blank" class="dropdown-item-custom">
+                <i class="bi bi-gear"></i> GoBye Admin
+              </a>
+              {% endif %}
+
+              <div class="dropdown-divider"></div>
+              <a href="{% url 'logout' %}" class="dropdown-item-custom danger">
+                <i class="bi bi-box-arrow-right"></i> Logout
+              </a>
+
+            </div>
+          </li>
+
+        {% else %}
+          <li class="nav-item">
+            <a class="nav-link" href="{% url 'login' %}">
+              <i class="bi bi-person me-1"></i>Login
+            </a>
+          </li>
+          <li class="nav-item ms-1">
+            <a class="nav-link btn-nav-cta" href="{% url 'register' %}">
+              <i class="bi bi-person-plus me-1"></i>Register
+            </a>
+          </li>
+        {% endif %}
+
+      </ul>
+    </div>
+  </div>
+</nav>
+
+<!-- ═══════════ MESSAGES ═══════════ -->
+{% if messages %}
+<div class="messages-container">
+  {% for message in messages %}
+  <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+    {% if message.tags == 'success' %}<i class="bi bi-check-circle-fill me-2"></i>{% endif %}
+    {% if message.tags == 'danger'  %}<i class="bi bi-exclamation-circle-fill me-2"></i>{% endif %}
+    {% if message.tags == 'warning' %}<i class="bi bi-exclamation-triangle-fill me-2"></i>{% endif %}
+    {% if message.tags == 'info'    %}<i class="bi bi-info-circle-fill me-2"></i>{% endif %}
+    {{ message }}
+    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+  </div>
+  {% endfor %}
+</div>
+{% endif %}
+
+<!-- ═══════════ CONTENT ═══════════ -->
+{% block content %}{% endblock %}
+
+<!-- ═══════════ FOOTER ═══════════ -->
+<footer>
+  <div class="container">
+    <div class="row align-items-center">
+      <div class="col-md-6 mb-2 mb-md-0">
+        <span style="font-family:'Syne',sans-serif;font-weight:700;color:white;">
+          <i class="bi bi-bus-front-fill me-1" style="color:var(--primary)"></i>GoBye
+        </span>
+        &nbsp;· Safe, comfortable bus travel across India.
+      </div>
+      <div class="col-md-6 text-md-end">
+        © 2025 GoBye &nbsp;·&nbsp;
+        <a href="#">Privacy</a> &nbsp;·&nbsp;
+        <a href="#">Terms</a> &nbsp;·&nbsp;
+        <a href="#">Support</a>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+  // Auto-dismiss alerts
+  setTimeout(() => {
+    document.querySelectorAll('.messages-container .alert').forEach(el => {
+      bootstrap.Alert.getOrCreateInstance(el).close();
+    });
+  }, 5000);
+
+  // Profile dropdown toggle
+  function toggleDropdown() {
+    const dd = document.getElementById('userDropdown');
+    const ch = document.getElementById('chevron');
+    dd.classList.toggle('show');
+    ch.style.transform = dd.classList.contains('show') ? 'rotate(180deg)' : '';
+  }
+
+  // Close dropdown when clicking outside
+  document.addEventListener('click', function(e) {
+    const btn = document.getElementById('userMenuBtn');
+    const dd  = document.getElementById('userDropdown');
+    if (dd && btn && !btn.contains(e.target) && !dd.contains(e.target)) {
+      dd.classList.remove('show');
+      document.getElementById('chevron').style.transform = '';
+    }
+  });
+</script>
+{% block extra_js %}{% endblock %}
+</body>
+</html>
